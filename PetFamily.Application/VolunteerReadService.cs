@@ -2,17 +2,10 @@ using Contracts;
 using CSharpFunctionalExtensions;
 using PetFamily.Domain.Shared;
 
-namespace PetFamily.Aplication;
+namespace PetFamily.Application;
 
-public sealed class VolunteerReadService
+public sealed class VolunteerReadService(IVolunteerReadRepository _reads)
 {
-    private VolunteerReadService(IVolunteerReadRepository reads)
-    {
-        _reads = reads;
-    }
-
-    private IVolunteerReadRepository _reads { get; set; }
-    
     public async Task<Result<VolunteerDto, Error>> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var dto = await _reads.GetByIdAsync(id, ct);

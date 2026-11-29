@@ -3,8 +3,9 @@ using CSharpFunctionalExtensions;
 using PetFamily.Domain;
 using PetFamily.Domain.Shared;
 using PetFamily.Domain.ValueObjects;
+using Result = CSharpFunctionalExtensions.Result;
 
-namespace PetFamily.Aplication;
+namespace PetFamily.Application;
 
 public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRepository reads)
 {
@@ -75,7 +76,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         return await reads.GetPagedAsync(page, pageSize, ct);
     }
 
-    private static Result<List<TVo>> MapList<TDto, TVo>(IEnumerable<TDto>? items, Func<TDto, Result<TVo>> create)
+    private static CSharpFunctionalExtensions.Result<List<TVo>> MapList<TDto, TVo>(IEnumerable<TDto>? items, Func<TDto, CSharpFunctionalExtensions.Result<TVo>> create)
     {
         var list = new List<TVo>();
         foreach (var item in items ?? [])
@@ -85,5 +86,72 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             list.Add(result.Value);
         }
         return Result.Success(list);
+    }
+    
+    private static readonly Error NotFound = Error.NotFound("volunteer.not_found", "Волонтёр не найден");
+
+    
+    public async Task<UnitResult<Error>> UpdateMainInfoAsync(UpdateMainInfoCommand command, CancellationToken ct = default)
+    {
+        var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
+        if (volunteer is null)
+            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
+
+        var r = command.Request;
+        var fullName = new FullName(r.FirstName, r.LastName, r.MiddleName, out var fullNameResult);
+        if (fullNameResult.IsFailure) return fullNameResult;
+        var email = new Email(r.Email, out var emailResult);
+        if (emailResult.IsFailure) return emailResult;
+        var phone = new PhoneNumber(r.PhoneNumber, out var phoneResult);
+        if (phoneResult.IsFailure) return phoneResult;
+
+        var result = volunteer.UpdateMainInfo(fullName, email, phone, r.Description, r.ExperienceYears);
+        if (result.IsFailure) return result;
+
+        await repository.UpdateAsync(volunteer, ct);
+        return UnitResult.Success<Error>();
+    }
+
+
+    public async Task<UnitResult<Error>> UpdateSocialNetworksAsync(UpdateSocialNetworksCommand command, CancellationToken ct = default)
+    {
+        var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
+        if (volunteer is null)
+            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
+        
+        var socials = new List<SocialNetwork>();
+        foreach (var dto in command.Request.SocialNetworks ?? [])
+        {
+            var social = new SocialNetwork(dto.Name, dto.Url, out var socialResult);
+            if (socialResult.IsFailure) return socialResult;
+            socials.Add(social);
+        }
+
+        var result = volunteer.UpdateSocialNetworks(socials);
+        if (result.IsFailure) return result;
+
+        await repository.UpdateAsync(volunteer, ct);
+        return UnitResult.Success<Error>();
+    }
+    
+    public async Task<UnitResult<Error>> UpdateRequisitesAsync(UpdateRequisitesCommand command, CancellationToken ct = default)
+    {
+        var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
+        if (volunteer is null)
+            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
+        
+        var socials = new List<Requisites>();
+        foreach (var dto in command.Request.Requisites ?? [])
+        {
+            var requisites = new Requisites(dto.Name, dto.Value, out var requisitesResult);
+            if (requisitesResult.IsFailure) return requisitesResult;
+            socials.Add(requisites);
+        }
+
+        var result = volunteer.UpdateRequisites(socials);
+        if (result.IsFailure) return result;
+
+        await repository.UpdateAsync(volunteer, ct);
+        return UnitResult.Success<Error>();
     }
 }

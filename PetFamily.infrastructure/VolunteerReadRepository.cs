@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
-using PetFamily.Aplication;
+using PetFamily.Application;
 using PetFamily.Domain;
 
 namespace PetFamily.infrastructure;

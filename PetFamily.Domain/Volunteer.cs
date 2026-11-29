@@ -14,8 +14,8 @@ public sealed class Volunteer : Entity<Guid>
     public Guid Id { get; private set; }
     public FullName FullName { get; private set; }
     public Email Email { get; private set; }             
-    public int ExperienceYears { get; private set; }         
-    public string? Description { get; private set; }          
+    public int ExperienceYears { get; private set; }
+    public string Description { get; private set; } = string.Empty;
     public PhoneNumber PhoneNumber { get; private set; }              
 
     public IReadOnlyCollection<SocialNetwork> SocialNetworks => _socialNetworks.AsReadOnly();
@@ -95,4 +95,31 @@ public sealed class Volunteer : Entity<Guid>
    
     public int GetUnderTreatmentPetsCount(IReadOnlyCollection<Pet> pets)
         => pets.Count(p => p.HealthInfo.Status == HealthStatus.UnderTreatment);
+    
+    public UnitResult<Error> UpdateMainInfo(FullName fullName, Email email, PhoneNumber phone,
+        string description, int experienceYears)
+    {
+        if (experienceYears < 0)
+            return Error.Validation("experience.is.invalid", "Опыт не может быть отрицательным");
+        if (string.IsNullOrWhiteSpace(description))
+            return Error.Validation("description.is.required", "Описание обязательно");
+
+        FullName = fullName; Email = email; PhoneNumber = phone;
+        Description = description.Trim(); ExperienceYears = experienceYears;
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork> socialNetworks)
+    {
+        _socialNetworks.Clear();
+        _socialNetworks.AddRange(socialNetworks);
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> UpdateRequisites(IEnumerable<Requisites> requisites)
+    {
+        _requisites.Clear();
+        _requisites.AddRange(requisites);
+        return UnitResult.Success<Error>();
+    }
 }

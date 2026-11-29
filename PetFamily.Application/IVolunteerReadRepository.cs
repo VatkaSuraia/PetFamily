@@ -1,6 +1,6 @@
 using Contracts;
 
-namespace PetFamily.Aplication;
+namespace PetFamily.Application;
 
 public interface IVolunteerReadRepository
 {

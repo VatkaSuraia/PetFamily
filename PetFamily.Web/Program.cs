@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
-using PetFamily.Aplication;
+using PetFamily.Application;
 using PetFamily.Domain;
 using PetFamily.infrastructure;
 using PetFamily.Infrastructure;

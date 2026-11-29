@@ -1,0 +1,8 @@
+using Contracts;
+
+namespace PetFamily.Application;
+
+public sealed record CreateVolunteerCommand(CreateVolunteerRequest Request);
+public sealed record UpdateMainInfoCommand(Guid VolunteerId, UpdateMainInfoRequest Request);
+public sealed record UpdateSocialNetworksCommand(Guid VolunteerId, UpdateSocialNetworksRequest Request);
+public sealed record UpdateRequisitesCommand(Guid VolunteerId, UpdateRequisitesRequest Request);

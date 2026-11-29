@@ -1,6 +1,8 @@
 using Contracts;
+using CSharpFunctionalExtensions;
 using Microsoft.AspNetCore.Mvc;
-using PetFamily.Aplication;
+using PetFamily.Application;
+using PetFamily.Domain.Shared;
 
 namespace PetFamily.Web.Controllers;
 
@@ -34,5 +36,38 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
         return result.IsSuccess
             ? Ok(result.Value)
             : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message)); // 400
+    }
+    
+    [HttpPut("{id:guid}/main-info")]
+    public async Task<IActionResult> UpdateMainInfo(Guid id, UpdateMainInfoRequest request, CancellationToken ct)
+    {
+        var result = await service.UpdateMainInfoAsync(new UpdateMainInfoCommand(id, request), ct);
+        return result.IsSuccess
+            ? Ok()
+            : result.Error.Type == ErrorType.NotFound
+                ? NotFound(new ErrorResponse(result.Error.Code, result.Error.Message))
+                : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message)); // 400 + код/описание
+    }
+
+    [HttpPut("{id:guid}/social-networks")]
+    public async Task<IActionResult> UpdateSocialNetworks(Guid id, UpdateSocialNetworksRequest request, CancellationToken ct)
+    {
+        var result = await service.UpdateSocialNetworksAsync(new UpdateSocialNetworksCommand(id, request), ct);
+        return result.IsSuccess
+            ? Ok()
+            : result.Error.Type == ErrorType.NotFound
+                ? NotFound(new ErrorResponse(result.Error.Code, result.Error.Message))
+                : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message));
+    }
+
+    [HttpPut("{id:guid}/payment-details")]
+    public async Task<IActionResult> UpdateRequisites(Guid id, UpdateRequisitesRequest request, CancellationToken ct)
+    {
+        var result = await service.UpdateRequisitesAsync(new UpdateRequisitesCommand(id, request), ct);
+        return result.IsSuccess
+            ? Ok()
+            : result.Error.Type == ErrorType.NotFound
+                ? NotFound(new ErrorResponse(result.Error.Code, result.Error.Message))
+                : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message));
     }
 }

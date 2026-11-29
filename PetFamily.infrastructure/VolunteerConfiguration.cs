@@ -38,7 +38,7 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
         {
             sn.ToJson("social_networks");
             sn.Property(x => x.Name).HasJsonPropertyName("name");
-            sn.Property(x => x.Link).HasJsonPropertyName("url");
+            sn.Property(x => x.Link).HasJsonPropertyName("link(url)");
         });
         
         builder.Navigation(v => v.SocialNetworks)
@@ -49,7 +49,13 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
         builder.Property(v => v.Description).HasColumnName("description").HasMaxLength(1000);
         builder.Ignore(v => v.Pets); // [W3] — pets на этой неделе не мапим
 
-        builder.OwnsMany(v => v.Requisites, r => r.ToJson("requisites"));
+        builder.OwnsMany(v => v.Requisites, r =>
+        {
+            r.ToJson("requisites");
+            r.Property(x => x.Name).HasJsonPropertyName("name");
+            r.Property(x => x.Description).HasJsonPropertyName("description");
+        });
+
         builder.Navigation(v => v.Requisites)
             .HasField("_requisites")
             .UsePropertyAccessMode(PropertyAccessMode.Field);

@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetFamily.Web", "PetFamily.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetFamily.Domain", "PetFamily.Domain\PetFamily.Domain.csproj", "{7A41EFA2-C522-452C-8922-8133649BF383}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetFamily.Aplication", "PetFamily.Aplication\PetFamily.Aplication.csproj", "{0C2C3882-E9E0-4623-ACCB-414F09F9E00D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetFamily.Application", "PetFamily.Application\PetFamily.Application.csproj", "{0C2C3882-E9E0-4623-ACCB-414F09F9E00D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PetFamily.infrastructure", "PetFamily.infrastructure\PetFamily.infrastructure.csproj", "{C0E19F33-4FEC-4746-8073-4F0F46DF7A0F}"
 EndProject
