@@ -5,6 +5,8 @@ namespace PetFamily.Domain.ValueObjects;
 
 public sealed class Weight : ValueObject
 {
+    private Weight() { }
+    
     public double Value { get; }
 
     public Weight(double value, out UnitResult<Error> result)

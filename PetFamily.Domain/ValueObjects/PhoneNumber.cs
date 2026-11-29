@@ -5,6 +5,8 @@ namespace PetFamily.Domain.ValueObjects;
 
 public sealed class PhoneNumber : ValueObject
 {
+    private PhoneNumber() { }
+    
     public string Value { get; }
 
     public PhoneNumber(string value, out UnitResult<Error> result)

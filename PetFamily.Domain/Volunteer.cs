@@ -16,14 +16,13 @@ public sealed class Volunteer : Entity<Guid>
     public Email Email { get; private set; }             
     public int ExperienceYears { get; private set; }
     public string Description { get; private set; } = string.Empty;
-    public PhoneNumber PhoneNumber { get; private set; }              
-
+    public PhoneNumber PhoneNumber { get; private set; }     
     public IReadOnlyCollection<SocialNetwork> SocialNetworks => _socialNetworks.AsReadOnly();
     public IReadOnlyCollection<Requisites> Requisites => _requisites.AsReadOnly();
     public IReadOnlyCollection<Pet> Pets => _pets.AsReadOnly(); // [W3]
     
     public bool IsDeleted { get; private set; }
-    public void Delete() => IsDeleted = true;
+    public DateTime? DeletionDate { get; set; }
 
 
     private Volunteer(
@@ -80,46 +79,63 @@ public sealed class Volunteer : Entity<Guid>
     //для EF
     private Volunteer() { }
 
-    public void AddSocialNetwork(SocialNetwork socialNetwork) => _socialNetworks.Add(socialNetwork);
-    public void AddRequisites(Requisites requisites) => _requisites.Add(requisites);
-    public void AddPet(Pet pet) => _pets.Add(pet);
-    
-    public int GetFoundHomePetsCount(IReadOnlyCollection<Pet> pets)
-        => pets.Count(p => p.HelpStatus == HelpStatus.FoundHome);
+/*
+ public void AddSocialNetwork(SocialNetwork socialNetwork) => _socialNetworks.Add(socialNetwork);
+public void AddRequisites(Requisites requisites) => _requisites.Add(requisites);
+public void AddPet(Pet pet) => _pets.Add(pet);
 
-    // которые ищут дом в данный момент
-    public int GetSearchingForHomePetsCount(IReadOnlyCollection<Pet> pets)
-        => pets.Count(p => p.HelpStatus == HelpStatus.SearchingForHome);
+public int GetFoundHomePetsCount(IReadOnlyCollection<Pet> pets)
+    => pets.Count(p => p.HelpStatus == HelpStatus.FoundHome);
 
-    // которые сейчас на лечении.
-   
-    public int GetUnderTreatmentPetsCount(IReadOnlyCollection<Pet> pets)
-        => pets.Count(p => p.HealthInfo.Status == HealthStatus.UnderTreatment);
-    
-    public UnitResult<Error> UpdateMainInfo(FullName fullName, Email email, PhoneNumber phone,
-        string description, int experienceYears)
-    {
-        if (experienceYears < 0)
-            return Error.Validation("experience.is.invalid", "Опыт не может быть отрицательным");
-        if (string.IsNullOrWhiteSpace(description))
-            return Error.Validation("description.is.required", "Описание обязательно");
+// которые ищут дом в данный момент
+public int GetSearchingForHomePetsCount(IReadOnlyCollection<Pet> pets)
+    => pets.Count(p => p.HelpStatus == HelpStatus.SearchingForHome);
 
-        FullName = fullName; Email = email; PhoneNumber = phone;
-        Description = description.Trim(); ExperienceYears = experienceYears;
-        return UnitResult.Success<Error>();
-    }
+// которые сейчас на лечении.
 
-    public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork> socialNetworks)
-    {
-        _socialNetworks.Clear();
-        _socialNetworks.AddRange(socialNetworks);
-        return UnitResult.Success<Error>();
-    }
+public int GetUnderTreatmentPetsCount(IReadOnlyCollection<Pet> pets)
+    => pets.Count(p => p.HealthInfo.Status == HealthStatus.UnderTreatment);
+*/
 
-    public UnitResult<Error> UpdateRequisites(IEnumerable<Requisites> requisites)
-    {
-        _requisites.Clear();
-        _requisites.AddRange(requisites);
-        return UnitResult.Success<Error>();
-    }
+
+public UnitResult<Error> UpdateMainInfo(FullName fullName, Email email, PhoneNumber phone,
+    string description, int experienceYears)
+{
+    if (experienceYears < 0)
+        return Error.Validation("experience.is.invalid", "Опыт не может быть отрицательным");
+    if (string.IsNullOrWhiteSpace(description))
+        return Error.Validation("description.is.required", "Описание обязательно");
+
+    FullName = fullName; Email = email; PhoneNumber = phone;
+    Description = description.Trim(); ExperienceYears = experienceYears;
+    return UnitResult.Success<Error>();
+}
+
+public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork> socialNetworks)
+{
+    _socialNetworks.Clear();
+    _socialNetworks.AddRange(socialNetworks);
+    return UnitResult.Success<Error>();
+}
+
+public UnitResult<Error> UpdateRequisites(IEnumerable<Requisites> requisites)
+{
+    _requisites.Clear();
+    _requisites.AddRange(requisites);
+    return UnitResult.Success<Error>();
+}
+
+public UnitResult<Error> Delete()
+{
+    IsDeleted = true;
+    DeletionDate = DateTime.UtcNow;
+    return UnitResult.Success<Error>();
+}
+
+public UnitResult<Error> Restore()
+{
+    IsDeleted = false;
+    DeletionDate = null;
+    return UnitResult.Success<Error>();
+}
 }

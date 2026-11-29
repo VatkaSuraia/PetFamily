@@ -59,5 +59,9 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
         builder.Navigation(v => v.Requisites)
             .HasField("_requisites")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
+        
+        builder.Property(v => v.IsDeleted).HasColumnName("is_deleted");
+        builder.Property(v => v.DeletionDate).HasColumnName("deletion_date");
+        builder.HasQueryFilter(v => !v.IsDeleted);   // обычные GET/PUT/DELETE видят только живых
     }
 }

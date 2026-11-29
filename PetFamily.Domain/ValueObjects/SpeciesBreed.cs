@@ -5,6 +5,8 @@ namespace PetFamily.Domain.ValueObjects;
 
 public abstract class SpeciesBreed : ValueObject
 {
+    private SpeciesBreed() { }
+    
     public Guid SpeciesId { get; }
     public Guid BreedId { get; }
 

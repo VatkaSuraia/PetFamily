@@ -5,6 +5,8 @@ namespace PetFamily.Domain.ValueObjects;
 
 public sealed class Height : ValueObject
 {
+    private Height() { }
+    
     public double Value { get; }
 
     public Height(double value, out UnitResult<Error> result)

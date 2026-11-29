@@ -5,6 +5,8 @@ namespace PetFamily.Domain.ValueObjects;
 
 public sealed class SocialNetwork : ValueObject
 {
+    private SocialNetwork() { }
+    
     public string Name { get; }
     public string Link { get; }
     

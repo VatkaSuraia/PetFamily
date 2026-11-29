@@ -70,4 +70,31 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
                 ? NotFound(new ErrorResponse(result.Error.Code, result.Error.Message))
                 : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message));
     }
+    //восстановление
+    [HttpPost("{id:guid}/restore")]
+    public async Task<IActionResult> Restore(Guid id, CancellationToken ct)
+    {
+        var result = await service.RestoreAsync(new RestoreVolunteerCommand(id), ct);
+        return result.IsSuccess
+            ? Ok()
+            : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
+    }
+    
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        var result = await service.SoftDeleteAsync(new DeleteVolunteerCommand(id), ct);
+        return result.IsSuccess
+            ? Ok()
+            : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
+    }
+    
+    [HttpDelete("{id:guid}/hard")]
+    public async Task<IActionResult> HardDelete(Guid id, CancellationToken ct)
+    {
+        var result = await service.HardDeleteAsync(new HardDeleteVolunteerCommand(id), ct);
+        return result.IsSuccess
+            ? Ok()
+            : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
+    }
 }

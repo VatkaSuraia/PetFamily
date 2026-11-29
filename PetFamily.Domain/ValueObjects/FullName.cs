@@ -6,6 +6,8 @@ namespace PetFamily.Domain.ValueObjects;
 // ФИО волонтёра
 public sealed class FullName : ValueObject
 {
+    private FullName() { }
+    
     public string FirstName { get; }
     public string LastName { get; }
     public string? MiddleName { get; }

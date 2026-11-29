@@ -6,7 +6,7 @@ using PetFamily.Domain;
 
 namespace PetFamily.infrastructure;
 
-public sealed class VolunteerReadRepository(ReadDbContext db) : IVolunteerReadRepository
+public sealed class VolunteerReadRepository(ApplicationDbContext db) : IVolunteerReadRepository
 {
     // одна проекция на оба запроса — клиенту только нужные поля
     private static readonly Expression<Func<Volunteer, VolunteerDto>> ToDto = v => new VolunteerDto(

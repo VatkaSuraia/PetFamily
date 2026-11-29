@@ -6,6 +6,8 @@ namespace PetFamily.Domain.ValueObjects;
 
 public sealed class HealthInfo : ValueObject
 {
+    private HealthInfo() { }
+    
     public HealthStatus Status { get; }
     public string Description { get; }
 

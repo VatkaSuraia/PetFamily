@@ -154,4 +154,41 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         await repository.UpdateAsync(volunteer, ct);
         return UnitResult.Success<Error>();
     }
+    
+    public async Task<UnitResult<Error>> SoftDeleteAsync(DeleteVolunteerCommand command, CancellationToken ct = default)
+    {
+        var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
+        if (volunteer is null)
+            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
+
+        var result = volunteer.Delete();
+        if (result.IsFailure) return result;
+
+        await repository.UpdateAsync(volunteer, ct);
+        return UnitResult.Success<Error>();
+    }
+    
+    public async Task<UnitResult<Error>> HardDeleteAsync(HardDeleteVolunteerCommand command, CancellationToken ct = default)
+    {
+        // включая удалённых: hard delete — это в т.ч. очистка soft-deleted записей
+        var volunteer = await repository.GetByIdIncludingDeletedAsync(command.VolunteerId, ct);
+        if (volunteer is null)
+            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
+
+        await repository.HardDeleteAsync(volunteer, ct);
+        return UnitResult.Success<Error>();
+    }
+
+    public async Task<UnitResult<Error>> RestoreAsync(RestoreVolunteerCommand command, CancellationToken ct = default)
+    {
+        var volunteer = await repository.GetByIdIncludingDeletedAsync(command.VolunteerId, ct);
+        if (volunteer is null)
+            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
+
+        var result = volunteer.Restore();   // метод в домене просто меняет состояние а данные те же
+        if (result.IsFailure) return result;
+
+        await repository.UpdateAsync(volunteer, ct);
+        return UnitResult.Success<Error>();
+    }
 }

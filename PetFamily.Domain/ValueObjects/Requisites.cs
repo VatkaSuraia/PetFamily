@@ -6,6 +6,8 @@ namespace PetFamily.Domain.ValueObjects;
 
 public sealed class Requisites : ValueObject
 {
+    private Requisites() { }
+    
     public string Name { get; }
     public string Description { get; }
 
