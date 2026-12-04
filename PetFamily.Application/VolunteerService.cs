@@ -13,7 +13,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
     {
         var r = command.Request;
 
-        var fullName = new FullName(r.FirstName, null, r.LastName, out var fnResult);
+        var fullName = new FullName(r.FirstName, r.LastName, r.MiddleName, out var fnResult);
         if (fnResult.IsFailure) return fnResult.Error;
         var email = new Email(r.Email, out var eResult);
         if (eResult.IsFailure) return eResult.Error;
@@ -98,7 +98,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
 
         var r = command.Request;
-        var fullName = new FullName(r.FirstName, r.LastName, r.MiddleName, out var fullNameResult);
+        var fullName = new FullName(r.FirstName, r.LastName, r.MiddleName,  out var fullNameResult);
         if (fullNameResult.IsFailure) return fullNameResult;
         var email = new Email(r.Email, out var emailResult);
         if (emailResult.IsFailure) return emailResult;

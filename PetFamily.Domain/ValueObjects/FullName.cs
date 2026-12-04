@@ -14,9 +14,9 @@ public sealed class FullName : ValueObject
     
     public string Value  => $"{FirstName} {LastName} {MiddleName}"; 
 
-    public FullName(string firstName, string? middleName, string lastName, out UnitResult<Error> result)
+    public FullName(string firstName, string lastName, string? middleName, out UnitResult<Error> result)
     {
-        result = Validate(firstName, lastName);
+        result = Validate(firstName, lastName, middleName);
         if (result.IsFailure)
             return;
 
@@ -25,8 +25,11 @@ public sealed class FullName : ValueObject
         MiddleName = middleName;
     }
     
-    private UnitResult<Error> Validate(string firstName, string lastName)
+    private UnitResult<Error> Validate(string firstName, string lastName, string? middleName)
     {
+        if (string.IsNullOrWhiteSpace(middleName))
+            middleName = "";
+        
         if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
             return Error.Validation("fullname.is.invalid", "Имя и фамилия обязательны");
 

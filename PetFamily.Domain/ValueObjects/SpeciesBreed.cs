@@ -3,7 +3,7 @@ using PetFamily.Domain.Shared;
 
 namespace PetFamily.Domain.ValueObjects;
 
-public abstract class SpeciesBreed : ValueObject
+public sealed class SpeciesBreed : ValueObject
 {
     private SpeciesBreed() { }
     
