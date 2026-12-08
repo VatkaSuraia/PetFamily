@@ -10,7 +10,7 @@ public sealed record VolunteerDto(
     int ExperienceYears,
     string? Description,
     IReadOnlyList<SocialNetworkDto> SocialNetworks,
-    IReadOnlyList<RequisitesDto> Requisites);
+    IReadOnlyList<RequisiteDto> Requisite);
 
 public sealed record PagedResponse<T>(
     IReadOnlyList<T> Elements,

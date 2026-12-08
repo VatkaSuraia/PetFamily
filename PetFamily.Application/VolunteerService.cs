@@ -13,25 +13,26 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
     {
         var r = command.Request;
 
-        var fullName = new FullName(r.FirstName, r.LastName, r.MiddleName, out var fnResult);
-        if (fnResult.IsFailure) return fnResult.Error;
-        var email = new Email(r.Email, out var eResult);
-        if (eResult.IsFailure) return eResult.Error;
-        var phone = new PhoneNumber(r.PhoneNumber, out var pResult);
+        var fullNameResult = FullName.Create(r.FirstName, r.LastName, r.MiddleName);
+
+        var email = Email.Create(r.Email);
+    
+        var phone = new PhoneNumber(r.PhoneNumber);
         if (pResult.IsFailure) return pResult.Error;
 
         var socials = new List<SocialNetwork>();
         foreach (var s in r.SocialNetworks ?? [])
         {
-            var social = new SocialNetwork(s.Name, s.Url, out var socialResult);
+            var social = new SocialNetwork(s.Name, s.Url);
             if (socialResult.IsFailure) return socialResult.Error;
             socials.Add(social);
         }
+        
 
-        var requisites = new List<Requisites>();
-        foreach (var x in r.Requisites ?? [])
+        var requisites = new List<Requisite>();
+        foreach (var x in r.Requisite ?? [])
         {
-            var requisite = new Requisites(x.Name, x.Value, out var reqResult);
+            var requisite = new Requisite(x.Name, x.Value, out var reqResult);
             if (reqResult.IsFailure) return reqResult.Error;
             requisites.Add(requisite);
         }
@@ -39,8 +40,8 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         
         var volunteer = Volunteer.Create(
             Guid.NewGuid(),
-            fullName,
-            email,
+            fullNameResult.Value,
+            email.Value,
             r.ExperienceYears,
             r.Description,
             phone,
@@ -62,7 +63,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             v.Email.Value, v.PhoneNumber.Value,
             v.ExperienceYears, v.Description,
             v.SocialNetworks.Select(s => new SocialNetworkDto(s.Name, s.Link)).ToList(),
-            v.Requisites.Select(x => new RequisitesDto(x.Name, x.Description)).ToList());
+            v.Requisite.Select(x => new RequisiteDto(x.Name, x.Description)).ToList());
     }
     
     public async Task<Result<PagedResponse<VolunteerDto>, Error>> GetPagedAsync(
@@ -98,14 +99,15 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
 
         var r = command.Request;
-        var fullName = new FullName(r.FirstName, r.LastName, r.MiddleName,  out var fullNameResult);
-        if (fullNameResult.IsFailure) return fullNameResult;
-        var email = new Email(r.Email, out var emailResult);
-        if (emailResult.IsFailure) return emailResult;
-        var phone = new PhoneNumber(r.PhoneNumber, out var phoneResult);
+        
+        var fullName = FullName.Create(r.FirstName, r.LastName, r.MiddleName);
+        
+        var email = Email.Create(r.Email);
+
+        var phone = new PhoneNumber(r.PhoneNumber);
         if (phoneResult.IsFailure) return phoneResult;
 
-        var result = volunteer.UpdateMainInfo(fullName, email, phone, r.Description, r.ExperienceYears);
+        var result = volunteer.UpdateMainInfo(fullName.Value, email.Value, phone, r.Description, r.ExperienceYears);
         if (result.IsFailure) return result;
 
         await repository.UpdateAsync(volunteer, ct);
@@ -115,14 +117,14 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
 
     public async Task<UnitResult<Error>> UpdateSocialNetworksAsync(UpdateSocialNetworksCommand command, CancellationToken ct = default)
     {
-        var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
+        Volunteer volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
         if (volunteer is null)
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
         
         var socials = new List<SocialNetwork>();
         foreach (var dto in command.Request.SocialNetworks ?? [])
         {
-            var social = new SocialNetwork(dto.Name, dto.Url, out var socialResult);
+            var social = new SocialNetwork(dto.Name, dto.Url);
             if (socialResult.IsFailure) return socialResult;
             socials.Add(social);
         }
@@ -140,10 +142,10 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         if (volunteer is null)
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
         
-        var socials = new List<Requisites>();
-        foreach (var dto in command.Request.Requisites ?? [])
+        var socials = new List<Requisite>();
+        foreach (var dto in command.Request.Requisite ?? [])
         {
-            var requisites = new Requisites(dto.Name, dto.Value, out var requisitesResult);
+            var requisites = new Requisite(dto.Name, dto.Value, out var requisitesResult);
             if (requisitesResult.IsFailure) return requisitesResult;
             socials.Add(requisites);
         }

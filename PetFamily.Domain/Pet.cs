@@ -23,7 +23,7 @@ public sealed class Pet : Entity<Guid>
     public DateTime BirthDate { get; private set; }         
     public bool IsVaccinated { get; private set; }        
     public HelpStatus HelpStatus { get; private set; } 
-    public Requisites Requisites { get; private set; }      
+    public Requisite Requisite { get; private set; }      
     public DateTime CreatedAt { get; private set; }     
     
     private Pet(
@@ -42,7 +42,7 @@ public sealed class Pet : Entity<Guid>
         DateTime birthDate,
         bool isVaccinated,
         HelpStatus helpStatus,
-        Requisites requisites,
+        Requisite requisite,
         DateTime createdAt)
         : base(id)
     {
@@ -61,7 +61,7 @@ public sealed class Pet : Entity<Guid>
         BirthDate = birthDate;
         IsVaccinated = isVaccinated;
         HelpStatus = helpStatus;
-        Requisites = requisites;
+        Requisite = requisite;
         CreatedAt = createdAt;
     }
 
@@ -81,7 +81,7 @@ public sealed class Pet : Entity<Guid>
         DateTime birthDate,
         bool isVaccinated,
         HelpStatus helpStatus,
-        Requisites requisites,
+        Requisite requisites,
         DateTime createdAt)
     {
         if (Guid.Empty == id || string.IsNullOrEmpty(name))

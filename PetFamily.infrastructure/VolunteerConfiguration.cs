@@ -49,14 +49,14 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
         builder.Property(v => v.Description).HasColumnName("description").HasMaxLength(1000);
         builder.Ignore(v => v.Pets); // [W3] — pets на этой неделе не мапим
 
-        builder.OwnsMany(v => v.Requisites, r =>
+        builder.OwnsMany(v => v.Requisite, r =>
         {
             r.ToJson("requisites");
             r.Property(x => x.Name).HasJsonPropertyName("name");
             r.Property(x => x.Description).HasJsonPropertyName("description");
         });
 
-        builder.Navigation(v => v.Requisites)
+        builder.Navigation(v => v.Requisite)
             .HasField("_requisites")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
         

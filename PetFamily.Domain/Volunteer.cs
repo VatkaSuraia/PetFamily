@@ -8,17 +8,17 @@ namespace PetFamily.Domain;
 public sealed class Volunteer : Entity<Guid>
 {
     private readonly List<SocialNetwork> _socialNetworks;
-    private readonly List<Requisites> _requisites;
+    private readonly List<Requisite> _requisites;
     private readonly List<Pet> _pets; // [W3] на этапе W2 не заполняется
 
-    public Guid Id { get; private set; }
+    //public new Guid Id { get; private set; }
     public FullName FullName { get; private set; }
     public Email Email { get; private set; }             
     public int ExperienceYears { get; private set; }
     public string Description { get; private set; } = string.Empty;
     public PhoneNumber PhoneNumber { get; private set; }     
     public IReadOnlyCollection<SocialNetwork> SocialNetworks => _socialNetworks.AsReadOnly();
-    public IReadOnlyCollection<Requisites> Requisites => _requisites.AsReadOnly();
+    public IReadOnlyCollection<Requisite> Requisite => _requisites.AsReadOnly();
     public IReadOnlyCollection<Pet> Pets => _pets.AsReadOnly(); // [W3]
     
     public bool IsDeleted { get; private set; }
@@ -32,7 +32,7 @@ public sealed class Volunteer : Entity<Guid>
         int experienceYears,
         string? description,
         PhoneNumber phoneNumber,
-        IEnumerable<Requisites>? requisites = null,
+        IEnumerable<Requisite>? requisites = null,
         IEnumerable<SocialNetwork>? socialNetworks = null)
         : base(id)
     {
@@ -42,7 +42,7 @@ public sealed class Volunteer : Entity<Guid>
         ExperienceYears = experienceYears;
         Description = description;
         PhoneNumber = phoneNumber;
-        _requisites = requisites?.ToList() ?? new List<Requisites>();
+        _requisites = requisites?.ToList() ?? new List<Requisite>();
         _socialNetworks = socialNetworks?.ToList() ?? new List<SocialNetwork>();
         _pets = new List<Pet>(); // [W3]
     }
@@ -54,7 +54,7 @@ public sealed class Volunteer : Entity<Guid>
         int experienceYears,
         string? description,
         PhoneNumber phoneNumber,
-        IEnumerable<Requisites>? requisites = null,
+        IEnumerable<Requisite>? requisites = null,
         IEnumerable<SocialNetwork>? socialNetworks = null)
     {
         if (id == Guid.Empty)
@@ -113,20 +113,42 @@ public UnitResult<Error> UpdateMainInfo(FullName fullName, Email email, PhoneNum
 
 public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork> socialNetworks)
 {
+    if (IsDeleted)
+        return Error.Conflict("volunteer.is.deleted", "Нельзя обновить удаленного волонтера");
+
+    var socialNetworksList = socialNetworks.ToList();
+    if (socialNetworksList.Any(sn => sn is null))
+        return Error.Validation("socialNetworks.is.invalid", "Элемент списка соцсетей не может быть null");
+
     _socialNetworks.Clear();
-    _socialNetworks.AddRange(socialNetworks);
+    _socialNetworks.AddRange(socialNetworksList);
+
     return UnitResult.Success<Error>();
 }
 
-public UnitResult<Error> UpdateRequisites(IEnumerable<Requisites> requisites)
-{
+public UnitResult<Error> UpdateRequisites(IEnumerable<Requisite> requisites)
+{ 
+    if (IsDeleted)
+        return Error.Conflict("volunteer.is.deleted", "Нельзя обновить удаленного волонтера");
+    
+    if (requisites is null)
+        return Error.Validation("requisites.is.invalid", "Список ответов не может быть null");
+        
+    List<Requisite> requisitesList = requisites.ToList();
+    if (requisitesList.Any(sn => sn is null))
+        return Error.Validation("requisites.is.invalid", "Элемент списка ответов не может быть null");
+
     _requisites.Clear();
-    _requisites.AddRange(requisites);
+    _requisites.AddRange(requisitesList);
+
     return UnitResult.Success<Error>();
 }
 
 public UnitResult<Error> Delete()
-{
+{ 
+    if (IsDeleted)
+        return Error.Conflict("volunteer.is.deleted", "Валонтер уже удален");
+    
     IsDeleted = true;
     DeletionDate = DateTime.UtcNow;
     return UnitResult.Success<Error>();

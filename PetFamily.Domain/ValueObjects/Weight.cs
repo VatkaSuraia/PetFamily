@@ -3,31 +3,22 @@ using PetFamily.Domain.Shared;
 
 namespace PetFamily.Domain.ValueObjects;
 
-public sealed class Weight : ValueObject
+public sealed record Weight
 {
     private Weight() { }
     
     public double Value { get; }
 
-    public Weight(double value, out UnitResult<Error> result)
+    private Weight(double value)
     {
-        result = Validate(value);
-        if (result.IsFailure)
-            return;
-
         Value = value;
     }
     
-    private UnitResult<Error> Validate(double value)
+    public static Result<Weight, Error> Create(double value)
     {
-        if (value <= 0)
-            return Error.Validation("weight.is.invalid", "Вес должен быть больше нуля");
+        if(!double.IsInfinity(value) || value > Constants.MaxWeight || value < Constants.MinWeight || double.IsNaN(value))
+            return Error.Validation("weight.is.invalid", $"Вес должен быть от {Constants.MinWeight} до {Constants.MaxWeight} кг");
 
-        return UnitResult.Success<Error>();
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return Value;
+        return Result.Success<Weight, Error>(new Weight(value));
     }
 }

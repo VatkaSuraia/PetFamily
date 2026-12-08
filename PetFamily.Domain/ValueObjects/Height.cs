@@ -3,31 +3,22 @@ using PetFamily.Domain.Shared;
 
 namespace PetFamily.Domain.ValueObjects;
 
-public sealed class Height : ValueObject
+public sealed record Height
 {
     private Height() { }
     
     public double Value { get; }
 
-    public Height(double value, out UnitResult<Error> result)
+    private Height(double value)
     {
-        result = Validate(value);
-        if (result.IsFailure)
-            return;
-
         Value = value;
     }
     
-    private UnitResult<Error> Validate(double value)
+    public static Result<Height, Error> Create(double value)
     {
-        if (value <= 0)
-            return Error.Validation("height.is.invalid", "Рост должен быть больше нуля");
+        if(!double.IsInfinity(value) || value > Constants.MaxHeight || value < Constants.MinHeight || double.IsNaN(value))
+            return Error.Validation("height.is.invalid", $"Рост должен быть от {Constants.MinHeight} до {Constants.MaxHeight} см");
 
-        return UnitResult.Success<Error>();
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return Value;
+        return Result.Success<Height, Error>(new Height(value));
     }
 }

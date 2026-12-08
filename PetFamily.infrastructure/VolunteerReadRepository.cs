@@ -15,7 +15,7 @@ public sealed class VolunteerReadRepository(ApplicationDbContext db) : IVoluntee
         v.Email.Value, v.PhoneNumber.Value,
         v.ExperienceYears, v.Description,
         v.SocialNetworks.Select(s => new SocialNetworkDto(s.Name, s.Link)).ToList(),
-        v.Requisites.Select(r => new RequisitesDto(r.Name, r.Description)).ToList());
+        v.Requisite.Select(r => new RequisiteDto(r.Name, r.Description)).ToList());
 
     public Task<VolunteerDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => db.Volunteers.AsNoTracking()
