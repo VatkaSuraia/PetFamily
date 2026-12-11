@@ -17,24 +17,27 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
 
         var email = Email.Create(r.Email);
     
-        var phone = new PhoneNumber(r.PhoneNumber);
-        if (pResult.IsFailure) return pResult.Error;
-
+        var phoneNumber = PhoneNumber.Create(r.PhoneNumber);
+        
         var socials = new List<SocialNetwork>();
         foreach (var s in r.SocialNetworks ?? [])
         {
-            var social = new SocialNetwork(s.Name, s.Url);
-            if (socialResult.IsFailure) return socialResult.Error;
-            socials.Add(social);
+            var socialResult = SocialNetwork.Create(s.Name, s.Link);
+            if (socialResult.IsFailure)
+                return socialResult.Error;
+
+            socials.Add(socialResult.Value);
         }
         
 
-        var requisites = new List<Requisite>();
-        foreach (var x in r.Requisite ?? [])
+        var requsite = new List<Requisite>();
+        foreach (var s in r.Requisite ?? [])
         {
-            var requisite = new Requisite(x.Name, x.Value, out var reqResult);
-            if (reqResult.IsFailure) return reqResult.Error;
-            requisites.Add(requisite);
+            var requsiteResult = Requisite.Create(s.Name, s.Description);
+            if (requsiteResult.IsFailure)
+                return requsiteResult.Error;
+
+            requsite.Add(requsiteResult.Value);
         }
         
         
@@ -44,8 +47,8 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             email.Value,
             r.ExperienceYears,
             r.Description,
-            phone,
-            requisites,
+            phoneNumber.Value,
+            requsite,
             socials);
         if (volunteer.IsFailure) return volunteer.Error;
 
@@ -104,10 +107,9 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         
         var email = Email.Create(r.Email);
 
-        var phone = new PhoneNumber(r.PhoneNumber);
-        if (phoneResult.IsFailure) return phoneResult;
+        var phone = PhoneNumber.Create(r.PhoneNumber);
 
-        var result = volunteer.UpdateMainInfo(fullName.Value, email.Value, phone, r.Description, r.ExperienceYears);
+        var result = volunteer.UpdateMainInfo(fullName.Value, email.Value, phone.Value, r.Description, r.ExperienceYears);
         if (result.IsFailure) return result;
 
         await repository.UpdateAsync(volunteer, ct);
@@ -124,9 +126,9 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         var socials = new List<SocialNetwork>();
         foreach (var dto in command.Request.SocialNetworks ?? [])
         {
-            var social = new SocialNetwork(dto.Name, dto.Url);
-            if (socialResult.IsFailure) return socialResult;
-            socials.Add(social);
+            var socialResult = SocialNetwork.Create(dto.Name, dto.Link);
+            
+            socials.Add(socialResult.Value);
         }
 
         var result = volunteer.UpdateSocialNetworks(socials);
@@ -136,7 +138,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         return UnitResult.Success<Error>();
     }
     
-    public async Task<UnitResult<Error>> UpdateRequisitesAsync(UpdateRequisitesCommand command, CancellationToken ct = default)
+    public async Task<UnitResult<Error>> UpdateRequisiteAsync(UpdateRequisiteCommand command, CancellationToken ct = default)
     {
         var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
         if (volunteer is null)
@@ -145,12 +147,12 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         var socials = new List<Requisite>();
         foreach (var dto in command.Request.Requisite ?? [])
         {
-            var requisites = new Requisite(dto.Name, dto.Value, out var requisitesResult);
-            if (requisitesResult.IsFailure) return requisitesResult;
-            socials.Add(requisites);
+            var requisiteResult = Requisite.Create(dto.Name, dto.Description);
+        
+            socials.Add(requisiteResult.Value);
         }
 
-        var result = volunteer.UpdateRequisites(socials);
+        var result = volunteer.UpdateRequisite(socials);
         if (result.IsFailure) return result;
 
         await repository.UpdateAsync(volunteer, ct);

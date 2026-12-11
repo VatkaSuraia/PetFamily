@@ -4,13 +4,13 @@ using PetFamily.Domain.Shared;
 
 namespace PetFamily.Domain.ValueObjects;
 
-public sealed partial class PhoneNumber : ValueObject
+public sealed partial record PhoneNumber
 {
     private PhoneNumber() { }
     
     public string Value { get; }
 
-    public PhoneNumber(string value)
+    private PhoneNumber(string value)
     {
         Value = value;
     }
@@ -30,11 +30,6 @@ public sealed partial class PhoneNumber : ValueObject
             return Error.Validation("phone.is.invalid", "Некорректный номер телефона");
 
         return new PhoneNumber(cleaned);
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return Value;
     }
     
     [GeneratedRegex(@"^(\+7|8)\d{10}$")]

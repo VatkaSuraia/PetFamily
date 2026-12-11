@@ -51,13 +51,13 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
 
         builder.OwnsMany(v => v.Requisite, r =>
         {
-            r.ToJson("requisites");
+            r.ToJson("requisite");
             r.Property(x => x.Name).HasJsonPropertyName("name");
             r.Property(x => x.Description).HasJsonPropertyName("description");
         });
 
         builder.Navigation(v => v.Requisite)
-            .HasField("_requisites")
+            .HasField("_requisite")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
         
         builder.Property(v => v.IsDeleted).HasColumnName("is_deleted");

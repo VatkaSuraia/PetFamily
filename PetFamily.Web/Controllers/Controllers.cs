@@ -61,9 +61,9 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
     }
 
     [HttpPut("{id:guid}/payment-details")]
-    public async Task<IActionResult> UpdateRequisites(Guid id, UpdateRequisitesRequest request, CancellationToken ct)
+    public async Task<IActionResult> UpdateRequisite(Guid id, UpdateRequisiteRequest request, CancellationToken ct)
     {
-        var result = await service.UpdateRequisitesAsync(new UpdateRequisitesCommand(id, request), ct);
+        var result = await service.UpdateRequisiteAsync(new UpdateRequisiteCommand(id, request), ct);
         return result.IsSuccess
             ? Ok()
             : result.Error.Type == ErrorType.NotFound

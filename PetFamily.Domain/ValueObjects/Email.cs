@@ -4,7 +4,7 @@ using PetFamily.Domain.Shared;
 
 namespace PetFamily.Domain.ValueObjects;
 
-public sealed partial class Email : ValueObject
+public sealed partial record Email
 {
     private Email() { }
     
@@ -26,11 +26,6 @@ public sealed partial class Email : ValueObject
             return Error.Validation("email.is.invalid", "Некорректный формат email");
 
         return new Email(normalized);
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return Value;
     }
 
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")]

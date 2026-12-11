@@ -1,7 +1,7 @@
 namespace Contracts;
 
-public sealed record SocialNetworkDto(string Name, string Url);
-public sealed record RequisiteDto(string Name, string Value);
+public sealed record SocialNetworkDto(string Name, string Link);
+public sealed record RequisiteDto(string Name, string Description);
 
 public record CreateVolunteerRequest
 {
@@ -36,7 +36,7 @@ public sealed record UpdateMainInfoRequest
     public required int ExperienceYears { get; init; }
 }
 
-public sealed record UpdateRequisitesRequest
+public sealed record UpdateRequisiteRequest
 {
     public IEnumerable<RequisiteDto> Requisite { get; init; } = [];
 }

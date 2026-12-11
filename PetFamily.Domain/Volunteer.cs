@@ -5,24 +5,24 @@ using PetFamily.Domain.ValueObjects;
 
 namespace PetFamily.Domain;
 
-public sealed class Volunteer : Entity<Guid>
+public sealed class Volunteer : Entity<Guid>, ISoftDeletable
 {
-    private readonly List<SocialNetwork> _socialNetworks;
-    private readonly List<Requisite> _requisites;
-    private readonly List<Pet> _pets; // [W3] на этапе W2 не заполняется
+    private readonly List<SocialNetwork> _socialNetworks = [];
+    private readonly List<Requisite> _requisite = [];
+    private readonly List<Pet> _pets = []; // [W3] на этапе W2 не заполняется
 
-    //public new Guid Id { get; private set; }
+    //public new Guid id { get; private set; }
     public FullName FullName { get; private set; }
     public Email Email { get; private set; }             
     public int ExperienceYears { get; private set; }
-    public string Description { get; private set; } = string.Empty;
+    public string Description { get; private set; }
     public PhoneNumber PhoneNumber { get; private set; }     
-    public IReadOnlyCollection<SocialNetwork> SocialNetworks => _socialNetworks.AsReadOnly();
-    public IReadOnlyCollection<Requisite> Requisite => _requisites.AsReadOnly();
-    public IReadOnlyCollection<Pet> Pets => _pets.AsReadOnly(); // [W3]
+    public IReadOnlyList<SocialNetwork> SocialNetworks => _socialNetworks;
+    public IReadOnlyList<Requisite> Requisite => _requisite;
+    public IReadOnlyList<Pet> Pets => _pets; // [W3]
     
     public bool IsDeleted { get; private set; }
-    public DateTime? DeletionDate { get; set; }
+    public DateTime? DeletionDate { get; private set; }
 
 
     private Volunteer(
@@ -32,18 +32,17 @@ public sealed class Volunteer : Entity<Guid>
         int experienceYears,
         string? description,
         PhoneNumber phoneNumber,
-        IEnumerable<Requisite>? requisites = null,
-        IEnumerable<SocialNetwork>? socialNetworks = null)
+        List<Requisite>? requisite = null,
+        List<SocialNetwork>? socialNetworks = null)
         : base(id)
     {
-        Id = id;
         FullName = fullName;
         Email = email;
         ExperienceYears = experienceYears;
-        Description = description;
+        Description = description ?? string.Empty;
         PhoneNumber = phoneNumber;
-        _requisites = requisites?.ToList() ?? new List<Requisite>();
-        _socialNetworks = socialNetworks?.ToList() ?? new List<SocialNetwork>();
+        _requisite = requisite ?? [];
+        _socialNetworks = socialNetworks ?? [];
         _pets = new List<Pet>(); // [W3]
     }
 
@@ -54,92 +53,167 @@ public sealed class Volunteer : Entity<Guid>
         int experienceYears,
         string? description,
         PhoneNumber phoneNumber,
-        IEnumerable<Requisite>? requisites = null,
-        IEnumerable<SocialNetwork>? socialNetworks = null)
+        IEnumerable<Requisite>? requisite,
+        IEnumerable<SocialNetwork>? socialNetworks
+        )
     {
         if (id == Guid.Empty)
             return Error.Validation("value.is.invalid", "Id не может быть пустым");
+        
+        if(description is null)
+            description =  string.Empty;
+        
+        string trimmedDescription = description?.Trim() ?? string.Empty;
+        if (trimmedDescription.Length > Constants.MaxDescriptionLength)
+            return Error.Validation("description.is.invalid", $"Описание не должно превышать {Constants.MaxDescriptionLength} символов");
+        
+        
+        var requisiteList = new List<Requisite>();
+        if (requisite is not null)
+        {
+            var uniqueRequisite = new HashSet<Requisite>();
+            foreach (var item in requisite)
+            {
+                if (item is null)
+                    return Error.Validation("requisite.is.invalid", "Элементы реквизитов не могут быть null");
 
-        if (experienceYears < 0)
-            return Error.Validation("value.is.invalid", "Id и опыт работы не могут быть отрицательными");
+                if (!uniqueRequisite.Add(item))
+                    return Error.Validation("requisite.is.invalid",
+                        "Каждый элемент списка реквизитов должен быть уникальным");
 
-        if (fullName is null || email is null || phoneNumber is null || requisites is null)
-            return Error.Validation("value.is.required", "ФИО, email, телефон и реквизиты обязательны для заполнения");
+                requisiteList.Add(item);
+            }
+        }
+        
+        if (socialNetworks == null)
+            socialNetworks = new List<SocialNetwork>();
+        
+        List<SocialNetwork> socialNetworksList = socialNetworks?.ToList() ?? [];
+        
+        if (socialNetworksList.Any(sn => sn is null))
+            return Error.Validation("socialNetworks.is.invalid", "Элемент списка соцсетей не может быть null");
+        
+        if(socialNetworks != null)
+        {
+            var uniqueSocialNetworks = new HashSet<SocialNetwork>();
+            foreach (var item in socialNetworks)
+            {
+                if (!uniqueSocialNetworks.Add(item))
+                    return Error.Validation("socialNetworks.is.invalid", "Каждый элемент списка соцсетей должен быть уникальным");
+                
+                socialNetworksList.Add(item);
+            }
+        }
+        
+        if (experienceYears < 0 || experienceYears > Constants.MaxExperienceYearsLength)
+            return Error.Validation("experience.is.invalid", $"Опыт не может быть отрицательным или больше {Constants.MaxExperienceYearsLength}");
+
+        if (fullName is null)
+            return Error.Validation("fullName.is.required", "ФИО обязательно для заполнения");
+
+        if (email is null)
+            return Error.Validation("email.is.required", "Email обязателен для заполнения");
+
+        if (phoneNumber is null)
+            return Error.Validation("phoneNumber.is.required", "Телефон обязателен для заполнения");
+
 
         return new Volunteer(
             id,
             fullName,
             email,
             experienceYears,
-            description,
+            description?.Trim() ?? string.Empty,
             phoneNumber,
-            requisites,
-            socialNetworks);
+            requisiteList,
+            socialNetworksList);
     }
+    
     //для EF
     private Volunteer() { }
-
-/*
- public void AddSocialNetwork(SocialNetwork socialNetwork) => _socialNetworks.Add(socialNetwork);
-public void AddRequisites(Requisites requisites) => _requisites.Add(requisites);
-public void AddPet(Pet pet) => _pets.Add(pet);
-
-public int GetFoundHomePetsCount(IReadOnlyCollection<Pet> pets)
-    => pets.Count(p => p.HelpStatus == HelpStatus.FoundHome);
-
-// которые ищут дом в данный момент
-public int GetSearchingForHomePetsCount(IReadOnlyCollection<Pet> pets)
-    => pets.Count(p => p.HelpStatus == HelpStatus.SearchingForHome);
-
-// которые сейчас на лечении.
-
-public int GetUnderTreatmentPetsCount(IReadOnlyCollection<Pet> pets)
-    => pets.Count(p => p.HealthInfo.Status == HealthStatus.UnderTreatment);
-*/
-
-
+    
+    
 public UnitResult<Error> UpdateMainInfo(FullName fullName, Email email, PhoneNumber phone,
-    string description, int experienceYears)
-{
-    if (experienceYears < 0)
-        return Error.Validation("experience.is.invalid", "Опыт не может быть отрицательным");
-    if (string.IsNullOrWhiteSpace(description))
-        return Error.Validation("description.is.required", "Описание обязательно");
-
-    FullName = fullName; Email = email; PhoneNumber = phone;
-    Description = description.Trim(); ExperienceYears = experienceYears;
-    return UnitResult.Success<Error>();
-}
-
-public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork> socialNetworks)
+    string? description, int experienceYears)
 {
     if (IsDeleted)
         return Error.Conflict("volunteer.is.deleted", "Нельзя обновить удаленного волонтера");
+    
+    if (experienceYears < 0 || experienceYears > Constants.MaxExperienceYearsLength)
+        return Error.Validation("experience.is.invalid", $"Опыт не может быть отрицательным или больше {Constants.MaxExperienceYearsLength}");
+    
+    var trimmedDescription = description?.Trim() ?? string.Empty;
+    if (trimmedDescription.Length > Constants.MaxDescriptionLength)
+        return Error.Validation("description.is.invalid", $"Описание не должно превышать {Constants.MaxDescriptionLength} символов");
+    
+    if (fullName is null || email is null || phone is null)
+        return Error.Validation("value.is.required", "ФИО, email, телефон обязательны для заполнения");
 
-    var socialNetworksList = socialNetworks.ToList();
+    FullName = fullName; Email = email; PhoneNumber = phone;
+    Description = trimmedDescription; ExperienceYears = experienceYears;
+    return UnitResult.Success<Error>();
+}
+
+public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork>? socialNetworks)
+{
+    if (IsDeleted)
+        return Error.Conflict("volunteer.is.deleted", "Нельзя обновить удаленного волонтера");
+    
+    
+    if (socialNetworks == null)
+        socialNetworks = new List<SocialNetwork>();
+        
+    List<SocialNetwork> socialNetworksList = socialNetworks?.ToList() ?? [];
+        
     if (socialNetworksList.Any(sn => sn is null))
         return Error.Validation("socialNetworks.is.invalid", "Элемент списка соцсетей не может быть null");
-
+        
+    if(socialNetworks != null)
+    {
+        var uniqueSocialNetworks = new HashSet<SocialNetwork>();
+        foreach (var item in socialNetworks)
+        {
+            if (!uniqueSocialNetworks.Add(item))
+                return Error.Validation("socialNetworks.is.invalid", "Каждый элемент списка соцсетей должен быть уникальным");
+                
+            socialNetworksList.Add(item);
+        }
+    }
+    
+    
     _socialNetworks.Clear();
     _socialNetworks.AddRange(socialNetworksList);
 
     return UnitResult.Success<Error>();
 }
 
-public UnitResult<Error> UpdateRequisites(IEnumerable<Requisite> requisites)
+public UnitResult<Error> UpdateRequisite(IEnumerable<Requisite>? requisite)
 { 
     if (IsDeleted)
         return Error.Conflict("volunteer.is.deleted", "Нельзя обновить удаленного волонтера");
     
-    if (requisites is null)
-        return Error.Validation("requisites.is.invalid", "Список ответов не может быть null");
+    if (requisite == null)
+        requisite = new List<Requisite>();
+            
+    List<Requisite> requisiteList = requisite?.ToList() ?? [];
         
-    List<Requisite> requisitesList = requisites.ToList();
-    if (requisitesList.Any(sn => sn is null))
-        return Error.Validation("requisites.is.invalid", "Элемент списка ответов не может быть null");
+    if (requisiteList.Any(r => r is null))
+        return Error.Validation("requisite.is.invalid", "Элемент списка реквизитов не может быть null");
+        
+    if(requisite != null) 
+    {
+        var uniqueRequisite = new HashSet<Requisite>();
+        foreach (var item in requisite)
+        {
+            if (!uniqueRequisite.Add(item))
+                return Error.Validation("requisite.is.invalid", "Каждый элемент списка реквизитов должен быть уникальным");
+                
+            requisiteList.Add(item);
+        }
+    }
 
-    _requisites.Clear();
-    _requisites.AddRange(requisitesList);
+    _requisite.Clear();
+    _requisite.AddRange(requisiteList);
 
     return UnitResult.Success<Error>();
 }

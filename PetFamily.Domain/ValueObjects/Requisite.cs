@@ -17,10 +17,10 @@ public sealed class Requisite : ValueObject
         Description = description;
     }
     
-    public Result<Requisite, Error> Create(string name, string description)
+    public static Result<Requisite, Error> Create(string name, string description)
     {
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(description))
-            return Error.Validation("requisites.is.invalid", "Название и описание реквизитов обязательны");
+            return Error.Validation("requisite.is.invalid", "Название и описание реквизитов обязательны");
 
         return Result.Success<Requisite, Error>(new Requisite());
     }

@@ -4,7 +4,7 @@ using PetFamily.Domain.Shared;
 namespace PetFamily.Domain.ValueObjects;
 
 // ФИО волонтёра
-public sealed class FullName : ValueObject
+public sealed record FullName
 {
     private FullName() { }
     
@@ -51,12 +51,5 @@ public sealed class FullName : ValueObject
         }
 
         return UnitResult.Success<Error>();
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return FirstName;
-        yield return LastName;
-        yield return MiddleName?? string.Empty;
     }
 }
