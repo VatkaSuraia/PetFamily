@@ -11,4 +11,4 @@ public sealed record DeleteVolunteerCommand(Guid VolunteerId);
 
 public sealed record RestoreVolunteerCommand(Guid VolunteerId);
 
-public sealed record HardDeleteVolunteerCommand(Guid VolunteerId);
+/*public sealed record HardDeleteVolunteerCommand(Guid VolunteerId);*/

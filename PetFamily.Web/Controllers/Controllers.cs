@@ -89,12 +89,12 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
             : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
     }
     
-    [HttpDelete("{id:guid}/hard")]
+    /*[HttpDelete("{id:guid}/hard")]
     public async Task<IActionResult> HardDelete(Guid id, CancellationToken ct)
     {
         var result = await service.HardDeleteAsync(new HardDeleteVolunteerCommand(id), ct);
         return result.IsSuccess
             ? Ok()
             : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
-    }
+    }*/
 }

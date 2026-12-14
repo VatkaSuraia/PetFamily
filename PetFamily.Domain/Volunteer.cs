@@ -230,6 +230,9 @@ public UnitResult<Error> Delete()
 
 public UnitResult<Error> Restore()
 {
+    if (!IsDeleted)
+        return Error.Conflict("volunteer.not.deleted", "Волонтер не был удален");
+    
     IsDeleted = false;
     DeletionDate = null;
     return UnitResult.Success<Error>();

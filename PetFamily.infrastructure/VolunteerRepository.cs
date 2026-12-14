@@ -28,4 +28,4 @@ public class VolunteerRepository(ApplicationDbContext db) : IVolunteerRepository
         db.Volunteers.Remove(volunteer);
         await db.SaveChangesAsync(ct);
     }
-}
+}   
