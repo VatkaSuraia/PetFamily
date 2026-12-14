@@ -4,7 +4,6 @@ using Microsoft.OpenApi.Models;
 using PetFamily.Application;
 using PetFamily.Domain;
 using PetFamily.infrastructure;
-using PetFamily.Infrastructure;
 
 
 var builder = WebApplication.CreateBuilder(args);

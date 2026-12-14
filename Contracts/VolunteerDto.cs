@@ -11,9 +11,3 @@ public sealed record VolunteerDto(
     string? Description,
     IReadOnlyList<SocialNetworkDto> SocialNetworks,
     IReadOnlyList<RequisiteDto> Requisite);
-
-public sealed record PagedResponse<T>(
-    IReadOnlyList<T> Elements,
-    int Total,
-    int Page,
-    int PageSize);

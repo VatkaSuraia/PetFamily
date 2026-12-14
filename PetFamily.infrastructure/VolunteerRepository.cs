@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PetFamily.Domain;
-using PetFamily.infrastructure;
 
-namespace PetFamily.Infrastructure;
+namespace PetFamily.infrastructure;
 
 public class VolunteerRepository(ApplicationDbContext db) : IVolunteerRepository
 {

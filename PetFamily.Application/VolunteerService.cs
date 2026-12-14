@@ -56,12 +56,12 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         return volunteer.Value.Id;
     }
 
-    public async Task<Result<VolunteerResponse, Error>> GetByIdAsync(Guid id, CancellationToken ct = default)
+    public async Task<Result<VolunteerDto, Error>> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var v = await repository.GetByIdAsync(id, ct);
         if (v is null) return Error.NotFound(code: "volunteer.not_found", message: "Волонтёр не найден");
 
-        return new VolunteerResponse(v.Id,
+        return new VolunteerDto(v.Id,
             v.FullName.FirstName, v.FullName.LastName, v.FullName.MiddleName,
             v.Email.Value, v.PhoneNumber.Value,
             v.ExperienceYears, v.Description,
