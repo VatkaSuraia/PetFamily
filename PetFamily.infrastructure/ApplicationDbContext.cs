@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using PetFamily.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -29,11 +28,10 @@ public  class ApplicationDbContext : DbContext
         
         optionsBuilder
             .UseNpgsql(configuration.GetConnectionString("VolunteerDb"))
-            .UseLoggerFactory(CreateLoggerFactory())
-            .EnableSensitiveDataLogging();
+            .UseLoggerFactory(CreateLoggerFactory);
     }
     
-    private static ILoggerFactory CreateLoggerFactory() =>
+    private static readonly ILoggerFactory CreateLoggerFactory =
         LoggerFactory.Create(builder => builder
             .SetMinimumLevel(LogLevel.Warning)
             .AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Information));

@@ -11,7 +11,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
 {
     public async Task<Result<Guid, Error>> CreateAsync(CreateVolunteerCommand command, CancellationToken ct = default)
     {
-        if (command?.Request is null)
+        if (command.Request is null)
             return Error.Validation("request.is.required", "Запрос не может быть пустым");
         
         var r = command.Request;
@@ -106,7 +106,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
     
     public async Task<UnitResult<Error>> UpdateMainInfoAsync(UpdateMainInfoCommand command, CancellationToken ct = default)
     {
-        if (command?.Request is null)
+        if (command.Request is null)
             return Error.Validation("request.is.required", "Запрос не может быть пустым");
         if (command.VolunteerId.Equals(Guid.Empty))
             return Error.Failure("volunteerId.failure", "Id валонтера не существует");
@@ -140,7 +140,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
 
     public async Task<UnitResult<Error>> UpdateSocialNetworksAsync(UpdateSocialNetworksCommand command, CancellationToken ct = default)
     {
-        if (command?.Request is null)
+        if (command.Request is null)
             return Error.Validation("request.is.required", "Запрос не может быть пустым");
         if (command.VolunteerId == Guid.Empty)
             return Error.Validation("volunteerId.is.invalid", "Id волонтера не может быть пустым");
@@ -178,7 +178,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
     
     public async Task<UnitResult<Error>> UpdateRequisiteAsync(UpdateRequisiteCommand command, CancellationToken ct = default)
     {
-        if (command?.Request is null)
+        if (command.Request is null)
             return Error.Validation("request.is.required", "Запрос не может быть пустым");
         if (command.VolunteerId == Guid.Empty)
             return Error.Validation("volunteerId.is.invalid", "Id волонтера не может быть пустым");
@@ -216,15 +216,16 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
     
     public async Task<UnitResult<Error>> SoftDeleteAsync(DeleteVolunteerCommand command, CancellationToken ct = default)
     {
-        if (command?.VolunteerId is null)
-            return Error.Validation("request.is.required", "Запрос не может быть пустым");
+        if (command.VolunteerId == Guid.Empty)
+            return Error.Validation("volunteerId.is.required", "Id не может быть пустым");
         
         var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
         if (volunteer is null)
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
 
         var result = volunteer.Delete();
-        if (result.IsFailure) return result;
+        if (result.IsFailure)
+            return result;
 
         await repository.UpdateAsync(volunteer, ct);
         return UnitResult.Success<Error>();

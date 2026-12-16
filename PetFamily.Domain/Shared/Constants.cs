@@ -23,4 +23,6 @@ public static class Constants
     public const int MaxExperienceYearsLength = 60;
     
     public const int MaxPetAgeYears = 100;
+    
+    public const int MaxPhoneNumberLength = 20;
 }

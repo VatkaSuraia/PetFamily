@@ -19,13 +19,12 @@ public class VolunteerRepository(ApplicationDbContext db) : IVolunteerRepository
     
     public async Task UpdateAsync(Volunteer volunteer, CancellationToken ct = default)
     {
-        db.Volunteers.Update(volunteer);
         await db.SaveChangesAsync(ct);
     }
     
-    public async Task HardDeleteAsync(Volunteer volunteer, CancellationToken ct = default)
+    /*public async Task HardDeleteAsync(Volunteer volunteer, CancellationToken ct = default)
     {
         db.Volunteers.Remove(volunteer);
         await db.SaveChangesAsync(ct);
-    }
+    }*/
 }   

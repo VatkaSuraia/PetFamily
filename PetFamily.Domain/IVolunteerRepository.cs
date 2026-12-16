@@ -9,5 +9,5 @@ public interface IVolunteerRepository
     
     Task<Volunteer?> GetByIdIncludingDeletedAsync(Guid id, CancellationToken ct = default);
     
-    Task HardDeleteAsync(Volunteer volunteer, CancellationToken ct = default);
+    /*Task HardDeleteAsync(Volunteer volunteer, CancellationToken ct = default);*/
 }

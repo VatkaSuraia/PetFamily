@@ -1,6 +1,5 @@
+using Contracts;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi;
-using Microsoft.OpenApi.Models;
 using PetFamily.Application;
 using PetFamily.Domain;
 using PetFamily.infrastructure;
@@ -18,7 +17,6 @@ builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("VolunteerDb"));
     options.UseLoggerFactory(sp.GetRequiredService<ILoggerFactory>());
-    options.EnableSensitiveDataLogging();
 });
 
 builder.Services.AddScoped<IVolunteerRepository, VolunteerRepository>(); // Web → Infrastructure только здесь
@@ -36,8 +34,9 @@ if (app.Environment.IsDevelopment())
     );
 }
 
-
-//app.UseSerilogRequestLogging();
+app.UseExceptionHandler(err => err.Run(async ctx => {
+    ctx.Response.StatusCode = 500; await ctx.Response.WriteAsJsonAsync(new
+        ErrorResponse("internal.error", "Внутренняя ошибка сервера")); }));
 
 app.MapControllers();
 

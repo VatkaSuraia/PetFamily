@@ -26,12 +26,20 @@ public sealed class VolunteerReadRepository(ApplicationDbContext db) : IVoluntee
     public async Task<PagedResponse<VolunteerDto>> GetPagedAsync(
         int page, int pageSize, CancellationToken ct = default)
     {
-        var query = db.Volunteers.AsNoTracking().Where(v => !v.IsDeleted);
+        var query = db.Volunteers.AsNoTracking().AsSplitQuery();
+        
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;
 
+        var offset = (long)(page - 1) * pageSize;
         var total = await query.CountAsync(ct);       // только неудалённые, в БД
+        
+        if (offset >= total) 
+            return new PagedResponse<VolunteerDto>([], total, page, pageSize);
+        
         var elements = await query
             .OrderBy(v => v.Id)                       // единый порядок → страницы не пересекаются
-            .Skip((page - 1) * pageSize)              // пагинация в SQL, не в памяти
+            .Skip((int)offset)              // пагинация в SQL, не в памяти
             .Take(pageSize)
             .Select(ToDto)
             .ToListAsync(ct);

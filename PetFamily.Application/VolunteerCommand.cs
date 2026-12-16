@@ -2,13 +2,12 @@ using Contracts;
 
 namespace PetFamily.Application;
 
-public sealed record CreateVolunteerCommand(CreateVolunteerRequest Request);
-public sealed record UpdateMainInfoCommand(Guid VolunteerId, UpdateMainInfoRequest Request);
-public sealed record UpdateSocialNetworksCommand(Guid VolunteerId, UpdateSocialNetworksRequest Request);
-public sealed record UpdateRequisiteCommand(Guid VolunteerId, UpdateRequisiteRequest Request);
+public readonly record struct CreateVolunteerCommand(CreateVolunteerRequest Request);
+public readonly record struct UpdateMainInfoCommand(Guid VolunteerId, UpdateMainInfoRequest Request);
+public readonly record struct UpdateSocialNetworksCommand(Guid VolunteerId, UpdateSocialNetworksRequest Request);
+public readonly record struct UpdateRequisiteCommand(Guid VolunteerId, UpdateRequisiteRequest Request);
+public readonly record struct DeleteVolunteerCommand(Guid VolunteerId);
+public readonly record struct RestoreVolunteerCommand(Guid VolunteerId);
 
-public sealed record DeleteVolunteerCommand(Guid VolunteerId);
-
-public sealed record RestoreVolunteerCommand(Guid VolunteerId);
 
 /*public sealed record HardDeleteVolunteerCommand(Guid VolunteerId);*/

@@ -1,5 +1,4 @@
 using Contracts;
-using CSharpFunctionalExtensions;
 using Microsoft.AspNetCore.Mvc;
 using PetFamily.Application;
 using PetFamily.Domain.Shared;
@@ -15,8 +14,8 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
     {
         var result = await service.CreateAsync(new CreateVolunteerCommand(request), ct);
         return result.IsSuccess
-            ? Ok(new CreateVolunteerResponse(result.Value))                           // 200 + Id
-            : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message)); // 400 + код/описание
+            ? Ok(new CreateVolunteerResponse(result.Value))
+            : result.Error.ToActionResult();
     }
 
     [HttpGet("{id:guid}")]
@@ -25,7 +24,7 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
         var result = await service.GetByIdAsync(id, ct);
         return result.IsSuccess
             ? Ok(result.Value)
-            : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
+            : result.Error.ToActionResult();
     }
     
     [HttpGet]
@@ -35,7 +34,7 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
         var result = await service.GetPagedAsync(page, pageSize, ct);
         return result.IsSuccess
             ? Ok(result.Value)
-            : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message)); // 400
+            : result.Error.ToActionResult();
     }
     
     [HttpPut("{id:guid}/main-info")]
@@ -44,9 +43,7 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
         var result = await service.UpdateMainInfoAsync(new UpdateMainInfoCommand(id, request), ct);
         return result.IsSuccess
             ? Ok()
-            : result.Error.Type == ErrorType.NotFound
-                ? NotFound(new ErrorResponse(result.Error.Code, result.Error.Message))
-                : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message)); // 400 + код/описание
+            : result.Error.ToActionResult();
     }
 
     [HttpPut("{id:guid}/social-networks")]
@@ -55,29 +52,25 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
         var result = await service.UpdateSocialNetworksAsync(new UpdateSocialNetworksCommand(id, request), ct);
         return result.IsSuccess
             ? Ok()
-            : result.Error.Type == ErrorType.NotFound
-                ? NotFound(new ErrorResponse(result.Error.Code, result.Error.Message))
-                : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message));
+            : result.Error.ToActionResult();
     }
 
-    [HttpPut("{id:guid}/payment-details")]
+    [HttpPut("{id:guid}/requisites")]
     public async Task<IActionResult> UpdateRequisite(Guid id, UpdateRequisiteRequest request, CancellationToken ct)
     {
         var result = await service.UpdateRequisiteAsync(new UpdateRequisiteCommand(id, request), ct);
         return result.IsSuccess
             ? Ok()
-            : result.Error.Type == ErrorType.NotFound
-                ? NotFound(new ErrorResponse(result.Error.Code, result.Error.Message))
-                : BadRequest(new ErrorResponse(result.Error.Code, result.Error.Message));
+            : result.Error.ToActionResult();
     }
-    //восстановление
+
     [HttpPost("{id:guid}/restore")]
     public async Task<IActionResult> Restore(Guid id, CancellationToken ct)
     {
         var result = await service.RestoreAsync(new RestoreVolunteerCommand(id), ct);
         return result.IsSuccess
             ? Ok()
-            : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
+            : result.Error.ToActionResult();
     }
     
     [HttpDelete("{id:guid}")]
@@ -86,7 +79,7 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
         var result = await service.SoftDeleteAsync(new DeleteVolunteerCommand(id), ct);
         return result.IsSuccess
             ? Ok()
-            : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
+            : result.Error.ToActionResult();
     }
     
     /*[HttpDelete("{id:guid}/hard")]
