@@ -11,6 +11,6 @@ public record CreateVolunteerRequest
     public required int ExperienceYears { get; init; }
     public required string? Description { get; init; }
     public IEnumerable<SocialNetworkDto> SocialNetworks { get; init; } = [];
-    public IEnumerable<RequisiteDto> Requisite { get; init; } = [];
+    public IEnumerable<RequisiteDto> Requisites { get; init; } = [];
 
 }

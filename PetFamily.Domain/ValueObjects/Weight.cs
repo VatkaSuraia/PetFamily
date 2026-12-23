@@ -16,7 +16,7 @@ public sealed record Weight
     
     public static Result<Weight, Error> Create(double value)
     {
-        if(!double.IsInfinity(value) || value > Constants.MaxWeight || value < Constants.MinWeight || double.IsNaN(value))
+        if(!double.IsFinite(value) || value > Constants.MaxWeight || value < Constants.MinWeight)
             return Error.Validation("weight.is.invalid", $"Вес должен быть от {Constants.MinWeight} до {Constants.MaxWeight} кг");
 
         return Result.Success<Weight, Error>(new Weight(value));

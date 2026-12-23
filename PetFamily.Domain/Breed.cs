@@ -15,11 +15,20 @@ public sealed class Breed : Entity<Guid>
         Name = name;
     }
     
-    public static Result<Breed, Error> Create(Guid id, string name)
+    public static Result<Breed, Error> Create(Guid id, string Name)
     {
-        if (id == Guid.Empty || string.IsNullOrWhiteSpace(name))
-            return Error.Validation("value.is.invalid", "Id и название породы не могут быть пустыми");
+        if (id == Guid.Empty)
+            return Error.Validation("value.is.invalid", "Id породы не может быть пустым");
 
-        return new Breed(id, name);
+        if (string.IsNullOrWhiteSpace(Name))
+            return Error.Validation("value.is.invalid", "Название породы не может быть пустым");
+
+        var trimName = Name.Trim();
+
+        if (trimName.Length > Constants.MaxNameLength)
+            return Error.Validation("value.is.invalid",
+                $"Название породы должно быть не более {Constants.MaxNameLength} символов");
+
+        return new Breed(id, trimName);
     }
 }

@@ -16,7 +16,7 @@ public sealed record Height
     
     public static Result<Height, Error> Create(double value)
     {
-        if(!double.IsInfinity(value) || value > Constants.MaxHeight || value < Constants.MinHeight || double.IsNaN(value))
+        if(!double.IsFinite(value) || value > Constants.MaxHeight || value < Constants.MinHeight)
             return Error.Validation("height.is.invalid", $"Рост должен быть от {Constants.MinHeight} до {Constants.MaxHeight} см");
 
         return Result.Success<Height, Error>(new Height(value));

@@ -3,7 +3,7 @@ using PetFamily.Domain.Shared;
 
 namespace PetFamily.Domain.ValueObjects;
 
-public sealed class SocialNetwork : ValueObject
+public sealed record SocialNetwork
 {
     private SocialNetwork() { }
     
@@ -29,17 +29,11 @@ public sealed class SocialNetwork : ValueObject
         if (trimmedName.Length > Constants.MaxNameLength || trimmedLink.Length > Constants.MaxLinkLength)
             return Error.Validation("social.is.invalid", "Название или ссылка слишком длинные");
         
-        var tryCreate = Uri.TryCreate(link, UriKind.RelativeOrAbsolute, out var uri)
+        var tryCreate = Uri.TryCreate(trimmedLink, UriKind.RelativeOrAbsolute, out var uri)
                         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
         if (!tryCreate)
             return Error.Validation("social.is.invalid", "Ссылка введена неверно");
 
         return Result.Success<SocialNetwork, Error>(new SocialNetwork(trimmedName, trimmedLink));
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return Name;
-        yield return Link;
     }
 }

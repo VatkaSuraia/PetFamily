@@ -24,9 +24,6 @@ public sealed record Error
 
     public static Error Conflict(string code, string message) =>
         new(code, message, ErrorType.Conflict);
-    
-    public static Error Success(string code = "", string message = "") =>
-        new(code, message, ErrorType.Success);
 }
 
 public enum ErrorType
@@ -34,7 +31,5 @@ public enum ErrorType
     Validation,
     NotFound,
     Failure,
-    Conflict,
-    //пока костыль
-    Success
+    Conflict
 }

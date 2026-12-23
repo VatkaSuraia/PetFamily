@@ -12,7 +12,7 @@ public static class Constants
     
     public const double MaxWeight = 500.0;
     
-    public const double MinHeight = 40.0;
+    public const double MinHeight = 1.0;
     
     public const double MaxHeight = 240.0;
     

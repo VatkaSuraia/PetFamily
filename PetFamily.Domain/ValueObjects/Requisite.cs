@@ -4,7 +4,7 @@ using PetFamily.Domain.Shared;
 namespace PetFamily.Domain.ValueObjects;
 
 
-public sealed class Requisite : ValueObject
+public sealed record Requisite
 {
     private Requisite() { }
     
@@ -21,13 +21,16 @@ public sealed class Requisite : ValueObject
     {
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(description))
             return Error.Validation("requisite.is.invalid", "Название и описание реквизитов обязательны");
+        
+        var trimName  = name.Trim();
+        var trimDescription = description.Trim();
+        
+        if (trimName.Length > Constants.MaxNameLength)
+            return Result.Failure<Requisite, Error>(Error.Validation("requisite.is.invalid", $"Название не может быть длинее {Constants.MaxNameLength} символов"));
+        
+        if (trimDescription.Length > Constants.MaxDescriptionLength)
+            return Result.Failure<Requisite, Error>(Error.Validation("requisite.is.invalid", $"Описание не может быть длинее {Constants.MaxDescriptionLength} символов"));
 
-        return Result.Success<Requisite, Error>(new Requisite());
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return Name;
-        yield return Description;
+        return Result.Success<Requisite, Error>(new Requisite(trimName, trimDescription));
     }
 }

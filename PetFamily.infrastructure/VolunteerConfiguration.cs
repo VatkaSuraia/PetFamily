@@ -52,22 +52,21 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
         builder.Property(v => v.ExperienceYears).HasColumnName("experience_years");
         builder.Property(v => v.Description).HasColumnName("description").HasMaxLength(Constants.MaxDescriptionLength); 
 
-        builder.OwnsMany(v => v.Requisite, r =>
+        builder.OwnsMany(v => v.Requisites, r =>
         {
             r.ToJson("requisite");
             r.Property(x => x.Name).HasJsonPropertyName("name");
             r.Property(x => x.Description).HasJsonPropertyName("description");
         });
 
-        builder.Navigation(v => v.Requisite)
+        builder.Navigation(v => v.Requisites)
             .HasField("_requisite")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
         
         builder.Property(v => v.IsDeleted).HasColumnName("is_deleted");
         builder.Property(v => v.DeletionDate).HasColumnName("deletion_date");
         builder.HasQueryFilter(v => !v.IsDeleted);   // обычные GET/PUT/DELETE видят только живых
-
-        builder.Ignore(v => v.Pets); //оставил потому что иначе миграцию создать никак
+        
         builder.Property<uint>("xmin").IsRowVersion();
     }
 }

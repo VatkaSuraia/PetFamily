@@ -21,6 +21,6 @@ public sealed record SpeciesBreed
         if (speciesId == Guid.Empty || breedId == Guid.Empty)
             return Error.Validation("species.breed.invalid", "Id вида и породы не могут быть пустыми");
 
-        return Result.Success<SpeciesBreed, Error>(new SpeciesBreed());
+        return Result.Success<SpeciesBreed, Error>(new SpeciesBreed(speciesId, breedId));
     }
 }

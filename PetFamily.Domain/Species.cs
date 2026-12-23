@@ -1,6 +1,5 @@
 using CSharpFunctionalExtensions;
 using PetFamily.Domain.Shared;
-using PetFamily.Domain.ValueObjects;
 
 namespace PetFamily.Domain;
 
@@ -9,28 +8,28 @@ public sealed class Species : Entity<Guid>
     // Конструктор для EF Core
     private Species() { }
     
-    public string SpeciesName { get; private set;}
+    public string Name { get; private set;}
 
     private List<Breed> _breeds { get; } = [];
     //Это факту лист для публичного чтения
     public IReadOnlyList<Breed> Breeds => _breeds.AsReadOnly();
     
-    private Species(Guid id, string speciesName) : base(id)
+    private Species(Guid id, string name) : base(id)
     {
-        SpeciesName = speciesName;
+        Name = name;
     }
     
-    public static Result<Species, Error> Create(Guid id, string speciesName)
+    public static Result<Species, Error> Create(Guid id, string Name)
     {
-        if (id == Guid.Empty || string.IsNullOrWhiteSpace(speciesName))
+        if (id == Guid.Empty || string.IsNullOrWhiteSpace(Name))
             return Error.Validation("value.is.invalid", "Id и название вида не могут быть пустыми");
         
-        var trimmedName = speciesName.Trim();
+        var trimmedSpeciesName = Name.Trim();
         
-        if (trimmedName.Length > Constants.MaxNameLength)
+        if (trimmedSpeciesName.Length > Constants.MaxNameLength)
             return Error.Validation("value.is.invalid", $"Название вида должно быть не более {Constants.MaxNameLength} символов");
 
-        return new Species(id, trimmedName);
+        return new Species(id, trimmedSpeciesName);
     }
     
     public UnitResult<Error> AddBreed(Breed breed)

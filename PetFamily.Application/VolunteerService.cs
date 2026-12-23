@@ -47,9 +47,9 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             socials.Add(socialResult.Value);
         }
 
-        var requisite = new List<Requisite>();
+        var requisites = new List<Requisite>();
         var uniqueRequisites = new HashSet<Requisite>();
-        foreach (var req in r.Requisite ?? [])
+        foreach (var req in r.Requisites ?? [])
         {
             if (req is null)
                 return Error.Validation("requisites.is.invalid", "Элемент списка реквизитов не может быть null");
@@ -61,7 +61,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             if (!uniqueRequisites.Add(requisiteResult.Value))
                 return Error.Validation("requisites.is.invalid", "Каждый элемент списка реквизитов должен быть уникальным");
 
-            requisite.Add(requisiteResult.Value);
+            requisites.Add(requisiteResult.Value);
         }
         
         
@@ -72,7 +72,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             r.ExperienceYears,
             r.Description,
             phoneNumberResult.Value,
-            requisite,
+            requisites,
             socials);
         if (volunteer.IsFailure) return volunteer.Error;
 
@@ -90,7 +90,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             v.Email.Value, v.PhoneNumber.Value,
             v.ExperienceYears, v.Description,
             v.SocialNetworks.Select(s => new SocialNetworkDto(s.Name, s.Link)).ToList(),
-            v.Requisite.Select(x => new RequisiteDto(x.Name, x.Description)).ToList());
+            v.Requisites.Select(x => new RequisiteDto(x.Name, x.Description)).ToList());
     }
     
     public async Task<Result<PagedResponse<VolunteerDto>, Error>> GetPagedAsync(
@@ -206,7 +206,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         if (volunteer is null)
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
 
-        var result = volunteer.UpdateRequisite(requisites);
+        var result = volunteer.UpdateRequisites(requisites);
         if (result.IsFailure)
             return result.Error;
 
@@ -231,22 +231,12 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         return UnitResult.Success<Error>();
     }
     
-    /*public async Task<UnitResult<Error>> HardDeleteAsync(HardDeleteVolunteerCommand command, CancellationToken ct = default)
-    {
-        // включая удалённых: hard delete — это в т.ч. очистка soft-deleted записей
-        var volunteer = await repository.GetByIdIncludingDeletedAsync(command.VolunteerId, ct);
-        if (volunteer is null)
-            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
-
-        await repository.HardDeleteAsync(volunteer, ct);
-        return UnitResult.Success<Error>();
-    }*/
 
     public async Task<UnitResult<Error>> RestoreAsync(RestoreVolunteerCommand command, CancellationToken ct = default)
     {
         var volunteer = await repository.GetByIdIncludingDeletedAsync(command.VolunteerId, ct);
         if (volunteer is null)
-            return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
+            return Error.NotFound("volunteer.not.found", "Валонтёр не найден");
         
         if (!volunteer.IsDeleted)
             return UnitResult.Success<Error>();

@@ -4,7 +4,7 @@ using PetFamily.Domain.Shared;
 namespace PetFamily.Domain.ValueObjects;
 
 // Адрес, где находится питомец
-public sealed class Address : ValueObject
+public sealed record Address
 {
     private Address() {}
     
@@ -19,7 +19,7 @@ public sealed class Address : ValueObject
         House = house;
     }
     
-    public Result<Address, Error> Create(string city, string street, string house)
+    public static Result<Address, Error> Create(string city, string street, string house)
     {
         if (string.IsNullOrWhiteSpace(city) || 
             string.IsNullOrWhiteSpace(street) || 
@@ -27,22 +27,19 @@ public sealed class Address : ValueObject
         {
             return Error.Validation("address.is.invalid", "Город, улица и дом обязательны");
         }
+
+        var trimCity = city.Trim();
+        var trimStreet = street.Trim();
+        var trimHouse = house.Trim();
         
-        if (city.Trim().Length > Constants.MaxNameLength ||
-            street.Trim().Length > Constants.MaxNameLength ||
-            house.Trim().Length > Constants.MaxNameLength)
+        if (trimCity.Length > Constants.MaxNameLength ||
+            trimStreet.Length > Constants.MaxNameLength ||
+            trimHouse.Length > Constants.MaxNameLength)
         {
-            return Error.Validation("address.is.invalid", "Адресс слишком длинный");
+            return Error.Validation("address.is.invalid", "Адрес слишком длинный");
         }
 
 
-        return Result.Success<Address, Error>(new Address(city, street, house));
-    }
-
-    protected override IEnumerable<object> GetEqualityComponents()
-    {
-        yield return City;
-        yield return Street;
-        yield return House;
+        return Result.Success<Address, Error>(new Address(trimCity, trimStreet, trimHouse));
     }
 }

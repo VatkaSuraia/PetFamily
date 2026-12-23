@@ -1,9 +1,7 @@
-using System.Drawing;
 using CSharpFunctionalExtensions;
 using PetFamily.Domain.Enums;
 using PetFamily.Domain.Shared;
 using PetFamily.Domain.ValueObjects;
-using Color = PetFamily.Domain.ValueObjects.Color;
 
 namespace PetFamily.Domain;
 
@@ -22,7 +20,7 @@ public sealed class Pet : Entity<Guid>
     public DateTime BirthDate { get; private set; }         
     public bool IsVaccinated { get; private set; }        
     public HelpStatus HelpStatus { get; private set; } 
-    public IReadOnlyList<Requisite> Requisite { get; private set; }      
+    public IReadOnlyList<Requisite> Requisites { get; private set; }      
     public DateTime CreatedAt { get; private set; }  
     
     private Pet(
@@ -57,7 +55,7 @@ public sealed class Pet : Entity<Guid>
         BirthDate = birthDate;
         IsVaccinated = isVaccinated;
         HelpStatus = helpStatus;
-        Requisite = requisite;
+        Requisites = requisite.AsReadOnly();
         CreatedAt = DateTime.UtcNow;
     }
 
@@ -66,7 +64,6 @@ public sealed class Pet : Entity<Guid>
         string name,
         SpeciesBreed speciesBreed,
         string? description,
-        Breed breed,
         Color color,
         HealthInfo healthInfo,
         Address address,
@@ -118,9 +115,9 @@ public sealed class Pet : Entity<Guid>
         if (trimmedDescription.Length > Constants.MaxDescriptionLength)
             return Error.Validation("description.is.invalid",
                 $"Описание не должно превышать {Constants.MaxDescriptionLength} символов");
-
+        
         var utcNow = DateTime.UtcNow;
-        if (birthDate == default || birthDate > utcNow)
+        if (birthDate == default || birthDate > utcNow || birthDate.Kind != DateTimeKind.Utc)
             return Error.Validation("date.is.invalid", "Дата рождения обязательна и не может быть в будущем");
 
         if (birthDate < utcNow.AddYears(-Constants.MaxPetAgeYears))
@@ -144,7 +141,7 @@ public sealed class Pet : Entity<Guid>
         }
         return new Pet(
             id,
-            name,
+            trimmedName,
             speciesBreed,
             trimmedDescription,
             color,

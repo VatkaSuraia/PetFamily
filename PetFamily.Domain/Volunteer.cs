@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CSharpFunctionalExtensions;
 using PetFamily.Domain.Enums;
 using PetFamily.Domain.Shared;
@@ -8,8 +9,7 @@ namespace PetFamily.Domain;
 public sealed class Volunteer : Entity<Guid>, ISoftDeletable
 {
     private readonly List<SocialNetwork> _socialNetworks = [];
-    private readonly List<Requisite> _requisite = [];
-    private readonly List<Pet> _pets = []; // [W3] на этапе W2 не заполняется
+    private readonly List<Requisite> _requisites = [];
 
     //public new Guid id { get; private set; }
     public FullName FullName { get; private set; }
@@ -17,9 +17,8 @@ public sealed class Volunteer : Entity<Guid>, ISoftDeletable
     public int ExperienceYears { get; private set; }
     public string Description { get; private set; }
     public PhoneNumber PhoneNumber { get; private set; }     
-    public IReadOnlyList<SocialNetwork> SocialNetworks => _socialNetworks;
-    public IReadOnlyList<Requisite> Requisite => _requisite;
-    public IReadOnlyList<Pet> Pets => _pets; // [W3]
+    public ReadOnlyCollection<SocialNetwork> SocialNetworks => _socialNetworks.AsReadOnly();
+    public ReadOnlyCollection<Requisite> Requisites => _requisites.AsReadOnly();
     
     public bool IsDeleted { get; private set; }
     public DateTime? DeletionDate { get; private set; }
@@ -32,7 +31,7 @@ public sealed class Volunteer : Entity<Guid>, ISoftDeletable
         int experienceYears,
         string? description,
         PhoneNumber phoneNumber,
-        List<Requisite>? requisite = null,
+        List<Requisite>? requisites = null,
         List<SocialNetwork>? socialNetworks = null)
         : base(id)
     {
@@ -41,9 +40,8 @@ public sealed class Volunteer : Entity<Guid>, ISoftDeletable
         ExperienceYears = experienceYears;
         Description = description ?? string.Empty;
         PhoneNumber = phoneNumber;
-        _requisite = requisite ?? [];
+        _requisites = requisites ?? [];
         _socialNetworks = socialNetworks ?? [];
-        _pets = new List<Pet>(); // [W3]
     }
 
     public static Result<Volunteer, Error> Create(
@@ -53,7 +51,7 @@ public sealed class Volunteer : Entity<Guid>, ISoftDeletable
         int experienceYears,
         string? description,
         PhoneNumber phoneNumber,
-        IEnumerable<Requisite>? requisite,
+        IEnumerable<Requisite>? requisites,
         IEnumerable<SocialNetwork>? socialNetworks
         )
     {
@@ -69,42 +67,15 @@ public sealed class Volunteer : Entity<Guid>, ISoftDeletable
         
         
         var requisiteList = new List<Requisite>();
-        if (requisite is not null)
-        {
-            var uniqueRequisite = new HashSet<Requisite>();
-            foreach (var item in requisite)
-            {
-                if (item is null)
-                    return Error.Validation("requisite.is.invalid", "Элементы реквизитов не могут быть null");
+        if (requisites is not null)
+            requisiteList = HelperRequisites(requisites);
+        
+        
+        List<SocialNetwork> socialNetworksList = new List<SocialNetwork>();
+        if (socialNetworks is not null) 
+            socialNetworksList = HelperSocialNetworks(socialNetworks);
+        
 
-                if (!uniqueRequisite.Add(item))
-                    return Error.Validation("requisite.is.invalid",
-                        "Каждый элемент списка реквизитов должен быть уникальным");
-
-                requisiteList.Add(item);
-            }
-        }
-        
-        if (socialNetworks == null)
-            socialNetworks = new List<SocialNetwork>();
-        
-        List<SocialNetwork> socialNetworksList = socialNetworks?.ToList() ?? [];
-        
-        if (socialNetworksList.Any(sn => sn is null))
-            return Error.Validation("socialNetworks.is.invalid", "Элемент списка соцсетей не может быть null");
-        
-        if(socialNetworks != null)
-        {
-            var uniqueSocialNetworks = new HashSet<SocialNetwork>();
-            foreach (var item in socialNetworks)
-            {
-                if (!uniqueSocialNetworks.Add(item))
-                    return Error.Validation("socialNetworks.is.invalid", "Каждый элемент списка соцсетей должен быть уникальным");
-                
-                socialNetworksList.Add(item);
-            }
-        }
-        
         if (experienceYears < 0 || experienceYears > Constants.MaxExperienceYearsLength)
             return Error.Validation("experience.is.invalid", $"Опыт не может быть отрицательным или больше {Constants.MaxExperienceYearsLength}");
 
@@ -132,6 +103,26 @@ public sealed class Volunteer : Entity<Guid>, ISoftDeletable
     //для EF
     private Volunteer() { }
     
+    private static List<SocialNetwork> HelperSocialNetworks(IEnumerable<SocialNetwork> socialNetworks)
+    {
+        var socialNetworksList = (socialNetworks ?? [])
+            .Where(sn => sn is not null)
+            .Distinct()
+            .ToList();
+
+        return socialNetworksList;
+    }
+        
+    private static List<Requisite> HelperRequisites(IEnumerable<Requisite> requisites)
+    {
+        var requisiteList = (requisites ?? [])
+            .Where(sn => sn is not null)
+            .Distinct()
+            .ToList();
+
+        return requisiteList;
+    }
+    
     
 public UnitResult<Error> UpdateMainInfo(FullName fullName, Email email, PhoneNumber phone,
     string? description, int experienceYears)
@@ -158,27 +149,10 @@ public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork>? social
 {
     if (IsDeleted)
         return Error.Conflict("volunteer.is.deleted", "Нельзя обновить удаленного волонтера");
-    
-    
-    if (socialNetworks == null)
-        socialNetworks = new List<SocialNetwork>();
         
-    List<SocialNetwork> socialNetworksList = socialNetworks?.ToList() ?? [];
-        
-    if (socialNetworksList.Any(sn => sn is null))
-        return Error.Validation("socialNetworks.is.invalid", "Элемент списка соцсетей не может быть null");
-        
-    if(socialNetworks != null)
-    {
-        var uniqueSocialNetworks = new HashSet<SocialNetwork>();
-        foreach (var item in socialNetworks)
-        {
-            if (!uniqueSocialNetworks.Add(item))
-                return Error.Validation("socialNetworks.is.invalid", "Каждый элемент списка соцсетей должен быть уникальным");
-                
-            socialNetworksList.Add(item);
-        }
-    }
+    List<SocialNetwork> socialNetworksList = new List<SocialNetwork>();
+    if (socialNetworks is not null) 
+        socialNetworksList = HelperSocialNetworks(socialNetworks);
     
     
     _socialNetworks.Clear();
@@ -187,33 +161,17 @@ public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork>? social
     return UnitResult.Success<Error>();
 }
 
-public UnitResult<Error> UpdateRequisite(IEnumerable<Requisite>? requisite)
+public UnitResult<Error> UpdateRequisites(IEnumerable<Requisite>? requisites)
 { 
     if (IsDeleted)
         return Error.Conflict("volunteer.is.deleted", "Нельзя обновить удаленного волонтера");
-    
-    if (requisite == null)
-        requisite = new List<Requisite>();
-            
-    List<Requisite> requisiteList = requisite?.ToList() ?? [];
-        
-    if (requisiteList.Any(r => r is null))
-        return Error.Validation("requisite.is.invalid", "Элемент списка реквизитов не может быть null");
-        
-    if(requisite != null) 
-    {
-        var uniqueRequisite = new HashSet<Requisite>();
-        foreach (var item in requisite)
-        {
-            if (!uniqueRequisite.Add(item))
-                return Error.Validation("requisite.is.invalid", "Каждый элемент списка реквизитов должен быть уникальным");
-                
-            requisiteList.Add(item);
-        }
-    }
+  
+    var requisiteList = new List<Requisite>();
+    if (requisites is not null)
+        requisiteList = HelperRequisites(requisites);
 
-    _requisite.Clear();
-    _requisite.AddRange(requisiteList);
+    _requisites.Clear();
+    _requisites.AddRange(requisiteList);
 
     return UnitResult.Success<Error>();
 }
