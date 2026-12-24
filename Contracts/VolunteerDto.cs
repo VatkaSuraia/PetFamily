@@ -10,4 +10,4 @@ public sealed record VolunteerDto(
     int ExperienceYears,
     string? Description,
     IReadOnlyList<SocialNetworkDto> SocialNetworks,
-    IReadOnlyList<RequisiteDto> Requisite);
+    IReadOnlyList<RequisiteDto> Requisites);

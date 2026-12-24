@@ -2,5 +2,5 @@ namespace Contracts;
 
 public sealed record UpdateRequisiteRequest
 {
-    public IEnumerable<RequisiteDto> Requisite { get; init; } = [];
+    public IEnumerable<RequisiteDto> Requisites { get; init; } = [];
 }

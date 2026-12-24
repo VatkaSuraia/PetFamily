@@ -187,7 +187,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         var uniqueRequisites = new HashSet<Requisite>();
 
         
-        foreach (var dto in command.Request.Requisite ?? [])
+        foreach (var dto in command.Request.Requisites ?? [])
         {
             if (dto is null)
                 return Error.Validation("requisites.is.invalid", "Элемент списка реквизитов не может быть null");

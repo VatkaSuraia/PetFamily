@@ -7,6 +7,6 @@ public sealed record UpdateMainInfoRequest
     public string? MiddleName { get; init; }
     public required string Email { get; init; }
     public required string PhoneNumber { get; init; }
-    public required string Description { get; init; }
+    public string? Description { get; init; }
     public required int ExperienceYears { get; init; }
 }
