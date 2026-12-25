@@ -19,7 +19,7 @@ public sealed class VolunteerReadRepository(ApplicationDbContext db) : IVoluntee
 
     public Task<VolunteerDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => db.Volunteers.AsNoTracking()
-            .Where(v => v.Id == id && !v.IsDeleted)   // удалённый = 404
+            .Where(v => v.Id == id)  
             .Select(ToDto)
             .FirstOrDefaultAsync(ct);
 
@@ -29,7 +29,7 @@ public sealed class VolunteerReadRepository(ApplicationDbContext db) : IVoluntee
         var query = db.Volunteers.AsNoTracking().AsSplitQuery();
         
         if (page < 1) page = 1;
-        if (pageSize < 1) pageSize = 10;
+        if (pageSize < 1) pageSize = 20;
 
         var offset = (long)(page - 1) * pageSize;
         var total = await query.CountAsync(ct);       // только неудалённые, в БД

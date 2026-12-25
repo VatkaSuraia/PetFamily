@@ -27,43 +27,14 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         var phoneNumberResult = PhoneNumber.Create(r.PhoneNumber);
         if (phoneNumberResult.IsFailure)
             return phoneNumberResult.Error;
-        
-        var socials = new List<SocialNetwork>();
-        var uniqueSocialNetworks = new HashSet<SocialNetwork>();
-        foreach (var s in r.SocialNetworks ?? [])
-        {
-            if (s is null)
-                return Error.Validation("socialNetworks.is.invalid", 
-                    "Элемент списка соцсетей не может быть null");
 
-            var socialResult = SocialNetwork.Create(s.Name, s.Link);
-            if (socialResult.IsFailure)
-                return socialResult.Error;
+        var socialsResult = MapCollection(r.SocialNetworks, dto => SocialNetwork.Create(dto.Name, dto.Link));
+        if (socialsResult.IsFailure)
+            return socialsResult.Error;
 
-            if (!uniqueSocialNetworks.Add(socialResult.Value))
-                return Error.Validation("socialNetworks.is.invalid",
-                    "Каждый элемент списка соцсетей должен быть уникальным");
-
-            socials.Add(socialResult.Value);
-        }
-
-        var requisites = new List<Requisite>();
-        var uniqueRequisites = new HashSet<Requisite>();
-        foreach (var req in r.Requisites ?? [])
-        {
-            if (req is null)
-                return Error.Validation("requisites.is.invalid", "Элемент списка реквизитов не может быть null");
-
-            var requisiteResult = Requisite.Create(req.Name, req.Description);
-            if (requisiteResult.IsFailure)
-                return requisiteResult.Error;
-
-            if (!uniqueRequisites.Add(requisiteResult.Value))
-                return Error.Validation("requisites.is.invalid", "Каждый элемент списка реквизитов должен быть уникальным");
-
-            requisites.Add(requisiteResult.Value);
-        }
-        
+        var requisitesResult = MapCollection(r.Requisites, dto => Requisite.Create(dto.Name, dto.Description));
+        if (requisitesResult.IsFailure)
+            return requisitesResult.Error;
         
         var volunteer = Volunteer.Create(
             Guid.NewGuid(),
@@ -72,8 +43,8 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
             r.ExperienceYears,
             r.Description,
             phoneNumberResult.Value,
-            requisites,
-            socials);
+            requisitesResult.Value,
+            socialsResult.Value);
         if (volunteer.IsFailure) return volunteer.Error;
 
         await repository.AddAsync(volunteer.Value, ct);
@@ -82,12 +53,12 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
 
     public async Task<Result<VolunteerDto, Error>> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
-        var v = await repository.GetByIdAsync(id, ct);
+        var v = await reads.GetByIdAsync(id, ct);
         if (v is null) return Error.NotFound(code: "volunteer.not.found", message: "Волонтёр не найден");
 
         return new VolunteerDto(v.Id,
-            v.FullName.FirstName, v.FullName.LastName, v.FullName.MiddleName,
-            v.Email.Value, v.PhoneNumber.Value,
+            v.FirstName, v.LastName, v.MiddleName,
+            v.Email, v.PhoneNumber,
             v.ExperienceYears, v.Description,
             v.SocialNetworks.Select(s => new SocialNetworkDto(s.Name, s.Link)).ToList(),
             v.Requisites.Select(x => new RequisiteDto(x.Name, x.Description)).ToList());
@@ -109,7 +80,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         if (command.Request is null)
             return Error.Validation("request.is.required", "Запрос не может быть пустым");
         if (command.VolunteerId.Equals(Guid.Empty))
-            return Error.Failure("volunteerId.failure", "Id валонтера не существует");
+            return Error.Validation("volunteerId.is.required", "Id не может быть пустым");
         
         
         var r = command.Request;
@@ -143,7 +114,7 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         if (command.Request is null)
             return Error.Validation("request.is.required", "Запрос не может быть пустым");
         if (command.VolunteerId == Guid.Empty)
-            return Error.Validation("volunteerId.is.invalid", "Id волонтера не может быть пустым");
+            return Error.Validation("volunteerId.is.required", "Id не может быть пустым");
 
         var socials = new List<SocialNetwork>();
         var uniqueSocials = new HashSet<SocialNetwork>();
@@ -183,30 +154,15 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         if (command.VolunteerId == Guid.Empty)
             return Error.Validation("volunteerId.is.invalid", "Id волонтера не может быть пустым");
 
-        var requisites = new List<Requisite>();
-        var uniqueRequisites = new HashSet<Requisite>();
-
-        
-        foreach (var dto in command.Request.Requisites ?? [])
-        {
-            if (dto is null)
-                return Error.Validation("requisites.is.invalid", "Элемент списка реквизитов не может быть null");
-
-            var requisiteResult = Requisite.Create(dto.Name, dto.Description);
-            if (requisiteResult.IsFailure)
-                return requisiteResult.Error;
-
-            if (!uniqueRequisites.Add(requisiteResult.Value))
-                return Error.Validation("requisites.is.invalid", "Каждый элемент списка реквизитов должен быть уникальным");
-
-            requisites.Add(requisiteResult.Value);
-        }
+        var requisitesResult = MapCollection(command.Request.Requisites, dto => Requisite.Create(dto.Name, dto.Description));
+        if (requisitesResult.IsFailure)
+            return requisitesResult.Error;
 
         var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
         if (volunteer is null)
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
 
-        var result = volunteer.UpdateRequisites(requisites);
+        var result = volunteer.UpdateRequisites(requisitesResult.Value);
         if (result.IsFailure)
             return result.Error;
 
@@ -246,5 +202,19 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
 
         await repository.UpdateAsync(volunteer, ct);
         return UnitResult.Success<Error>();
+    }
+    
+    private static Result<List<TValue>, Error> MapCollection<TDto, TValue>(
+        IEnumerable<TDto>? items,
+        Func<TDto, Result<TValue, Error>> factory)
+    {
+        var results = (items ?? [])
+            .Where(dto => dto is not null)
+            .Select(factory)
+            .ToList();
+        var error = results.Where(r => r.IsFailure).Select(r => r.Error).FirstOrDefault();
+        return error is not null
+            ? error
+            : results.Select(r => r.Value).Distinct().ToList();
     }
 }

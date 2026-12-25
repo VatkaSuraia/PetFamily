@@ -8,6 +8,3 @@ public readonly record struct UpdateSocialNetworksCommand(Guid VolunteerId, Upda
 public readonly record struct UpdateRequisiteCommand(Guid VolunteerId, UpdateRequisiteRequest Request);
 public readonly record struct DeleteVolunteerCommand(Guid VolunteerId);
 public readonly record struct RestoreVolunteerCommand(Guid VolunteerId);
-
-
-/*public sealed record HardDeleteVolunteerCommand(Guid VolunteerId);*/

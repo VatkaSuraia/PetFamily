@@ -37,6 +37,8 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
                 .HasMaxLength(Constants.MaxPhoneNumberLength)
                 .IsRequired();
         });
+        
+        builder.Navigation(v => v.PhoneNumber).IsRequired();
 
         builder.OwnsMany(v => v.SocialNetworks, sn =>
         {
@@ -60,7 +62,7 @@ public sealed class VolunteerConfiguration : IEntityTypeConfiguration<Volunteer>
         });
 
         builder.Navigation(v => v.Requisites)
-            .HasField("_requisite")
+            .HasField("_requisites")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
         
         builder.Property(v => v.IsDeleted).HasColumnName("is_deleted");
