@@ -127,7 +127,7 @@ namespace PetFamily.infrastructure.Migrations
                                 .HasForeignKey("VolunteerId");
                         });
 
-                    b.OwnsMany("PetFamily.Domain.ValueObjects.Requisite", "Requisite", b1 =>
+                    b.OwnsMany("PetFamily.Domain.ValueObjects.Requisite", "Requisites", b1 =>
                         {
                             b1.Property<Guid>("VolunteerId")
                                 .HasColumnType("uuid");
@@ -194,7 +194,7 @@ namespace PetFamily.infrastructure.Migrations
                     b.Navigation("PhoneNumber")
                         .IsRequired();
 
-                    b.Navigation("Requisite");
+                    b.Navigation("Requisites");
 
                     b.Navigation("SocialNetworks");
                 });

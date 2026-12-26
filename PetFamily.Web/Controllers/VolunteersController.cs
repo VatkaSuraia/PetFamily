@@ -55,7 +55,7 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
             : result.Error.ToActionResult();
     }
 
-    [HttpPut("{id:guid}/requisites")]
+    [HttpPut("{id:guid}/payment-details")]
     public async Task<IActionResult> UpdateRequisite(Guid id, UpdateRequisiteRequest request, CancellationToken ct)
     {
         var result = await service.UpdateRequisiteAsync(new UpdateRequisiteCommand(id, request), ct);
@@ -81,13 +81,4 @@ public sealed class VolunteersController(VolunteerService service) : ControllerB
             ? Ok()
             : result.Error.ToActionResult();
     }
-    
-    /*[HttpDelete("{id:guid}/hard")]
-    public async Task<IActionResult> HardDelete(Guid id, CancellationToken ct)
-    {
-        var result = await service.HardDeleteAsync(new HardDeleteVolunteerCommand(id), ct);
-        return result.IsSuccess
-            ? Ok()
-            : NotFound(new ErrorResponse(result.Error.Code, result.Error.Message));
-    }*/
 }

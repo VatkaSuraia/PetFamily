@@ -12,7 +12,7 @@ using PetFamily.infrastructure;
 namespace PetFamily.infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261216072505_Initial")]
+    [Migration("20261226214342_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -130,7 +130,7 @@ namespace PetFamily.infrastructure.Migrations
                                 .HasForeignKey("VolunteerId");
                         });
 
-                    b.OwnsMany("PetFamily.Domain.ValueObjects.Requisite", "Requisite", b1 =>
+                    b.OwnsMany("PetFamily.Domain.ValueObjects.Requisite", "Requisites", b1 =>
                         {
                             b1.Property<Guid>("VolunteerId")
                                 .HasColumnType("uuid");
@@ -197,7 +197,7 @@ namespace PetFamily.infrastructure.Migrations
                     b.Navigation("PhoneNumber")
                         .IsRequired();
 
-                    b.Navigation("Requisite");
+                    b.Navigation("Requisites");
 
                     b.Navigation("SocialNetworks");
                 });

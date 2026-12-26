@@ -25,6 +25,10 @@ builder.Services.AddScoped<VolunteerService>();
  
 var app = builder.Build();
 
+app.UseExceptionHandler(err => err.Run(async ctx => {
+    ctx.Response.StatusCode = 500; await ctx.Response.WriteAsJsonAsync(new
+        ErrorResponse("internal.error", "Внутренняя ошибка сервера")); }));
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi("/swagger/v1/swagger.json");
@@ -33,10 +37,6 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "PetFamily API v1")
     );
 }
-
-app.UseExceptionHandler(err => err.Run(async ctx => {
-    ctx.Response.StatusCode = 500; await ctx.Response.WriteAsJsonAsync(new
-        ErrorResponse("internal.error", "Внутренняя ошибка сервера")); }));
 
 app.MapControllers();
 
