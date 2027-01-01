@@ -29,7 +29,7 @@ public sealed record SocialNetwork
         if (trimmedName.Length > Constants.MaxNameLength || trimmedLink.Length > Constants.MaxLinkLength)
             return Error.Validation("social.is.invalid", "Название или ссылка слишком длинные");
         
-        var tryCreate = Uri.TryCreate(trimmedLink, UriKind.RelativeOrAbsolute, out var uri)
+        var tryCreate = Uri.TryCreate(trimmedLink, UriKind.Absolute, out var uri)
                         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
         if (!tryCreate)
             return Error.Validation("social.is.invalid", "Ссылка введена неверно");

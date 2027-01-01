@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.JavaScript;
+using CSharpFunctionalExtensions;
 using Microsoft.EntityFrameworkCore;
 using PetFamily.Domain;
 using PetFamily.Domain.Shared;
@@ -19,16 +20,20 @@ public class VolunteerRepository(ApplicationDbContext db) : IVolunteerRepository
     public Task<Volunteer?> GetByIdIncludingDeletedAsync(Guid id, CancellationToken ct = default)
         => db.Volunteers.IgnoreQueryFilters().FirstOrDefaultAsync(v => v.Id == id, ct);
     
-    public async Task UpdateAsync(Volunteer volunteer, CancellationToken ct = default)
+    public async Task<UnitResult<Error>> UpdateAsync(Volunteer volunteer, CancellationToken ct = default)
     {
         try
         {
             await db.SaveChangesAsync(ct);
+            return UnitResult.Success<Error>();
         }
         catch (DbUpdateConcurrencyException)
         {
-            Error.Conflict("volunteer.concurrency.conflict",
-                "Данныеволонтёра уже изменены другим запросом");
+           return UnitResult.Failure(
+               Error.Conflict(
+                   "volunteer.concurrency.conflict",
+               "Данные волонтёра уже изменены другим запросом")
+               );
         }
     }
 }   

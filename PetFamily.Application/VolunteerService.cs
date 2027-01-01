@@ -104,7 +104,9 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         var result = volunteer.UpdateMainInfo(fullNameResult.Value, emailResult.Value, phoneNumberResult.Value, r.Description, r.ExperienceYears);
         if (result.IsFailure) return result;
 
-        await repository.UpdateAsync(volunteer, ct);
+        var updateResult = await repository.UpdateAsync(volunteer, ct);
+        if (updateResult.IsFailure)
+            return updateResult;
         return UnitResult.Success<Error>();
     }
 
@@ -119,31 +121,21 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         var socials = new List<SocialNetwork>();
         var uniqueSocials = new HashSet<SocialNetwork>();
 
-        
-        foreach (var dto in command.Request.SocialNetworks ?? [])
-        {
-            if (dto is null)
-                return Error.Validation("socialNetworks.is.invalid", "Элемент списка соцсетей не может быть null");
-
-            var socialResult = SocialNetwork.Create(dto.Name, dto.Link);
-            if (socialResult.IsFailure)
-                return socialResult.Error;
-
-            if (!uniqueSocials.Add(socialResult.Value))
-                return Error.Validation("socialNetworks.is.invalid", "Каждый элемент списка соцсетей должен быть уникальным");
-
-            socials.Add(socialResult.Value);
-        }
+        var socialNetworkResult = MapCollection(command.Request.SocialNetworks, dto => SocialNetwork.Create(dto.Name, dto.Link));
+        if (socialNetworkResult.IsFailure)
+            return socialNetworkResult.Error;
 
         var volunteer = await repository.GetByIdAsync(command.VolunteerId, ct);
         if (volunteer is null)
             return Error.NotFound("volunteer.not.found", "Волонтёр не найден");
 
-        var result = volunteer.UpdateSocialNetworks(socials);
+        var result = volunteer.UpdateSocialNetworks(socialNetworkResult.Value);
         if (result.IsFailure)
             return result.Error;
 
-        await repository.UpdateAsync(volunteer, ct);
+        var updateResult = await repository.UpdateAsync(volunteer, ct);
+        if (updateResult.IsFailure)
+            return updateResult;
         return UnitResult.Success<Error>();
     }
     
@@ -166,7 +158,9 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         if (result.IsFailure)
             return result.Error;
 
-        await repository.UpdateAsync(volunteer, ct);
+        var updateResult = await repository.UpdateAsync(volunteer, ct);
+        if (updateResult.IsFailure)
+            return updateResult;
         return UnitResult.Success<Error>();
     }
     
@@ -183,7 +177,9 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         if (result.IsFailure)
             return result;
 
-        await repository.UpdateAsync(volunteer, ct);
+        var updateResult = await repository.UpdateAsync(volunteer, ct);
+        if(updateResult.IsFailure)
+            return updateResult;
         return UnitResult.Success<Error>();
     }
     
@@ -200,7 +196,9 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         var result = volunteer.Restore();   // метод в домене просто меняет состояние а данные те же
         if (result.IsFailure) return result;
 
-        await repository.UpdateAsync(volunteer, ct);
+        var updateResult = await repository.UpdateAsync(volunteer, ct);
+        if(updateResult.IsFailure)
+            return updateResult;
         return UnitResult.Success<Error>();
     }
     
@@ -208,13 +206,24 @@ public class VolunteerService(IVolunteerRepository repository, IVolunteerReadRep
         IEnumerable<TDto>? items,
         Func<TDto, Result<TValue, Error>> factory)
     {
-        var results = (items ?? [])
-            .Where(dto => dto is not null)
-            .Select(factory)
-            .ToList();
-        var error = results.Where(r => r.IsFailure).Select(r => r.Error).FirstOrDefault();
-        return error is not null
-            ? error
-            : results.Select(r => r.Value).Distinct().ToList();
+        var list = new List<TValue>();
+        var uniqueItems = new HashSet<TValue>();
+
+        foreach (var dto in items ?? [])
+        {
+            if (dto is null)
+                return Error.Validation("value.is.invalid", "Элемент списка не может быть null");
+
+            var result = factory(dto);
+            if (result.IsFailure)
+                return result.Error;
+
+            if (!uniqueItems.Add(result.Value))
+                return Error.Validation("value.is.invalid", "Каждый элемент списка должен быть уникальным");
+
+            list.Add(result.Value);
+        }
+
+        return list;
     }
 }

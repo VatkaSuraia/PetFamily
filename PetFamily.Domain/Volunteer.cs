@@ -16,9 +16,10 @@ public sealed class Volunteer : Entity<Guid>, ISoftDeletable
     public Email Email { get; private set; }             
     public int ExperienceYears { get; private set; }
     public string Description { get; private set; }
-    public PhoneNumber PhoneNumber { get; private set; }     
-    public ReadOnlyCollection<SocialNetwork> SocialNetworks => _socialNetworks.AsReadOnly();
-    public ReadOnlyCollection<Requisite> Requisites => _requisites.AsReadOnly();
+    public PhoneNumber PhoneNumber { get; private set; }    
+    
+    public IReadOnlyList<SocialNetwork> SocialNetworks => _socialNetworks.AsReadOnly();
+    public IReadOnlyList<Requisite> Requisites => _requisites.AsReadOnly();
     
     public bool IsDeleted { get; private set; }
     public DateTime? DeletionDate { get; private set; }
